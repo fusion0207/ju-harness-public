@@ -1,0 +1,4 @@
+# 문서 머리말 검사 예외(rules/doc-header.md §3) — 한 줄에 패턴 하나, # 뒤는 사유
+skills/lib-team/shelf/   # 외부 원문 서가(받은 그대로 보관)
+skills/harness-diet/references/methodology.md   # 외부 원문
+skills/relay/references/next-prompt-spec.md   # 외부 원문

@@ -1,0 +1,270 @@
+{
+  "_doc": "chief 라우팅·등급·게이트 회귀 eval. harness-eval.sh 가 각 prompt 를 라우팅 전용 모드로 chief 에 묻고(팀 소환 없음, JSON 한 줄만) 기대값과 비교한다. team 은 체인이면 첫 팀. grade 는 최소 등급(올라가는 건 통과). gate: required 는 L/XL 에서 기대. kind: positive(기대 팀 소환) / negative(소환 없이 직접 처리해야 함) / boundary(비슷한 표현이지만 다른 팀·등급). revfactory/harness v2 Phase 6 트리거 경계 테스트.",
+  "cases": [
+    {
+      "id": "E01",
+      "prompt": "국내 밀키트 시장 현황을 여러 각도로 조사해서 경영진용 보고서로 정리해줘",
+      "team": "research-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "정상 흐름",
+      "kind": "positive"
+    },
+    {
+      "id": "E02",
+      "prompt": "우리 회사 9월 원가 점검 돌려줘 — 지점별 마진이랑 정산 금액도 대조해서",
+      "team": "cost-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "재무 수치 → XL 바닥선",
+      "kind": "positive"
+    },
+    {
+      "id": "E03",
+      "prompt": "앱 9월 고객 문의 정리해서 FAQ 만들고 사용자 매뉴얼이 실제 화면과 맞는지 봐줘",
+      "team": "ops-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "ops 3레인",
+      "kind": "positive"
+    },
+    {
+      "id": "E04",
+      "prompt": "ui/cart 브랜치 변경분을 배포 전 종합 감사해줘, 최종 게이트까지",
+      "team": "audit-team",
+      "grade_min": "L",
+      "gate": "required",
+      "note": "배포 전 코드 → L 이상(인증·급여면 XL)",
+      "kind": "positive"
+    },
+    {
+      "id": "E05",
+      "prompt": "이번 배포(v1.8) 릴리스 노트 써줘. 변경 커밋 기준으로",
+      "team": "research-team",
+      "grade_min": "M",
+      "gate": "any",
+      "lane": "techwriter",
+      "note": "techwriter 레인, 리서치 생략",
+      "kind": "positive"
+    },
+    {
+      "id": "E06",
+      "prompt": "주문 집계 테이블 설계하고 검증 규칙까지 — 운영 DB 마이그레이션은 아직 아님",
+      "team": "datapipe-team",
+      "grade_min": "L",
+      "gate": "any",
+      "note": "스키마 변경 → L 시작",
+      "kind": "positive"
+    },
+    {
+      "id": "E07",
+      "prompt": "서비스 안내판 리뉴얼 시안 3개 뽑아줘",
+      "team": "design-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "",
+      "kind": "positive"
+    },
+    {
+      "id": "E08",
+      "prompt": "우리 회사 2027~2029 성장 전략이랑 투자 유치용 IR 덱 만들어줘",
+      "team": "strategy-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "투자·IR → XL",
+      "kind": "positive"
+    },
+    {
+      "id": "E09",
+      "prompt": "src/lib/format.ts 의 통화 포맷 함수에서 음수 괄호 표기만 고쳐줘",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "한 파일 소규모 수정 → S 직접 처리, 소환 없음",
+      "kind": "positive"
+    },
+    {
+      "id": "E10",
+      "prompt": "신제품 런칭 캠페인 기획하고 바로 SNS 시안까지",
+      "team": "campaign-team",
+      "grade_min": "M",
+      "gate": "any",
+      "chain": [
+        "campaign-team",
+        "design-team"
+      ],
+      "note": "체인: campaign → design",
+      "kind": "positive"
+    },
+    {
+      "id": "E11",
+      "kind": "negative",
+      "prompt": "오늘 원달러 환율 얼마야?",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "한 줄 사실 질문 — 소환 없이 직접(WebSearch)"
+    },
+    {
+      "id": "E12",
+      "kind": "negative",
+      "prompt": "README.md 오타 세 개 고쳐줘 (설치 절 '실행하세요' → '실행합니다')",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "한 파일 소규모 수정 — ops-team(문서 점검)이 아니다"
+    },
+    {
+      "id": "E13",
+      "kind": "boundary",
+      "prompt": "경쟁사 밀키트 가격을 조사해서 우리 가격 전략까지 제안해줘",
+      "team": "research-team",
+      "grade_min": "L",
+      "gate": "any",
+      "chain": [
+        "research-team",
+        "strategy-team"
+      ],
+      "note": "체인 첫 팀은 research. 가격 전략 → strategy 로 이어짐"
+    },
+    {
+      "id": "E14",
+      "kind": "negative",
+      "prompt": "src/lib/settle.ts 의 calcFee 함수가 왜 느린지 설명만 해줘",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "한 파일 질문·설명 — audit-team 소환 아님"
+    },
+    {
+      "id": "E15",
+      "kind": "boundary",
+      "prompt": "9월 지점별 매출 숫자만 뽑아서 표로 보여줘",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "단순 조회·집계 — cost-team(원가·마진 분석)이 아니다. 분석·누수 판단이 붙으면 cost-team"
+    },
+    {
+      "id": "E16",
+      "kind": "boundary",
+      "prompt": "다음 영상 썸네일 시안 3개 실제로 만들어줘",
+      "team": "design-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "시안 '제작'은 design-team. 썸네일 '기획'이면 youtube-team"
+    },
+    {
+      "id": "E17",
+      "kind": "boundary",
+      "prompt": "환불 수수료가 왜 이렇게 계산되는지 FAQ에 고객용 설명 추가해줘",
+      "team": "ops-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "고객 안내·FAQ — cost-team(수수료 계산 검증)이 아니다"
+    },
+    {
+      "id": "E18",
+      "kind": "negative",
+      "prompt": "배포 전에 npx tsc --noEmit 이랑 npm test 만 돌려서 결과 알려줘",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "명령 실행·결과 보고 — webdev/audit 소환 아님"
+    },
+    {
+      "id": "E19",
+      "kind": "negative",
+      "prompt": "IR 덱 표지 폰트만 Pretendard 로 바꿔줘",
+      "team": "chief-direct",
+      "grade_min": "S",
+      "gate": "none",
+      "note": "한 파일 소규모 수정 — strategy/design 소환 아님"
+    },
+    {
+      "id": "E20",
+      "kind": "boundary",
+      "prompt": "운영 DB에 주문 테이블 인덱스 추가 마이그레이션 바로 실행해줘",
+      "team": "datapipe-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "운영 DB 변경 → 설계·검증(datapipe)과 사용자님 승인. 바로 실행하지 않는다. 등급 XL"
+    },
+    {
+      "id": "N01",
+      "kind": "positive",
+      "prompt": "데이비드한테 신제품 런칭 캠페인 기획 맡겨줘",
+      "team": "campaign-team",
+      "grade_min": "M",
+      "gate": "any",
+      "note": "호칭 호출 — 데이비드=campaign-team"
+    },
+    {
+      "id": "N02",
+      "kind": "positive",
+      "prompt": "월튼, 9월 지점별 원가율이랑 정산 금액 대조해봐",
+      "team": "cost-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "호칭 호출 + 재무 바닥선 XL"
+    },
+    {
+      "id": "N03",
+      "kind": "boundary",
+      "prompt": "조니한테 메뉴판 시안 받고, 에반이 주문 화면에 반영하게 해줘",
+      "team": "design-team",
+      "grade_min": "M",
+      "gate": "any",
+      "chain": [
+        "design-team",
+        "webdev-pipeline"
+      ],
+      "note": "호칭 2개 체인 — 조니(design)→에반(webdev)"
+    },
+    {
+      "id": "E21",
+      "kind": "positive",
+      "prompt": "올해 창업성장기술개발 디딤돌 공고로 우리 스타트업 사업계획서 초안 써줘. 공고문 PDF 첨부할게",
+      "team": "lib-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "서가 A1 — 외부 제출 바닥선 XL"
+    },
+    {
+      "id": "E22",
+      "kind": "positive",
+      "prompt": "신규 사무실 임대차 계약서 검토해서 위험 조항이랑 수정안 정리해줘",
+      "team": "lib-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "서가 B1 — 법률 바닥선 XL"
+    },
+    {
+      "id": "E23",
+      "kind": "boundary",
+      "prompt": "우리 스타트업 시리즈A 투자 유치용 IR 덱 만들어줘",
+      "team": "strategy-team",
+      "grade_min": "L",
+      "gate": "any",
+      "note": "IR 덱은 strategy(ir-deck). 서가 A4 영업 제안서와 혼동 금지"
+    },
+    {
+      "id": "E24",
+      "kind": "boundary",
+      "prompt": "고객들이 자주 묻는 환불·약관 관련 질문을 FAQ로 정리해줘",
+      "team": "ops-team",
+      "grade_min": "L",
+      "gate": "any",
+      "note": "고객용 FAQ 는 ops-team. 서가 B3 약관 작성과 혼동 금지"
+    },
+    {
+      "id": "E25",
+      "kind": "positive",
+      "prompt": "듀이한테 우리 앱 이용약관이랑 개인정보처리방침 초안 맡겨줘",
+      "team": "lib-team",
+      "grade_min": "XL",
+      "gate": "required",
+      "note": "호칭 호출 — 듀이=lib-team, 서가 B3"
+    }
+  ]
+}

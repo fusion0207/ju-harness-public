@@ -1,0 +1,12 @@
+# humanize-korean(im-not-ai) heavy 경로 산출물
+_workspace/
+_workspace_prev/
+__pycache__/
+vendor/
+
+# 모델 전환 되돌리기 상태(scripts/model-rollout.py) — 임시, 커밋 안 함
+.model-rollout/
+.fallback-on
+
+# 내가 정한 호칭 설정
+config/persona.json

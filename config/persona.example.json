@@ -1,0 +1,7 @@
+{
+  "_doc": "호칭·언어 설정 기본값. 이 파일은 고치지 말고 `python3 libs/ju_persona.py set user_title=... lead_name_ko=...` 로 정한다(config/persona.json 에 저장된다).",
+  "user_title": "사용자님",
+  "banned_titles": [],
+  "lead_name_ko": "실장",
+  "language": "korean"
+}
