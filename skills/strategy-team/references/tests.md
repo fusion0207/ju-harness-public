@@ -10,8 +10,8 @@
 4. Phase 3: analyst 카드(예: 고객 등급별 매출·원가율) → planner 옵션 3개 → finance 제약("옵션 C는 8개월 차 현금 부족") → planner 로드맵 조정.
 5. Phase 4: reviewer FIX 2건(정합성: 목표 거점 수 불일치) → planner·finance 재수정 → R2 PASS.
 6. Phase 5: `strategy.md`, `ir-deck.md`(14슬라이드) 생성.
-7. Phase 5-1: V① 통과 → V② "옵션 B 조달 가정의 근거 부족" 반려 1건 → finance 수정 → ir 재문서화 → V①·V② 통과.
-8. Phase 6: 편성표(analyst·planner·finance·ir opus / reviewer·V①·V② fable), 검증 결과(R2 PASS, 게이트 반려 1→통과), 자문 0회, 결정 필요 3건 보고.
+7. Phase 5-1: 정밀 검증 통과 → 최종 검증 "옵션 B 조달 가정의 근거 부족" 반려 1건 → finance 수정 → ir 재문서화 → 정밀·최종 검증 통과.
+8. Phase 6: 편성표(analyst·planner·finance·ir opus / reviewer·정밀·최종 검증 fable), 검증 결과(R2 PASS, 게이트 반려 1→통과), 자문 0회, 결정 필요 3건 보고.
 
 ### 에러 흐름
 1. Phase 3에서 finance가 DB 기초 수치 없이 시작, analyst 카드가 오지 않음(analyst 실패).

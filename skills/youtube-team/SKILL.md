@@ -11,14 +11,14 @@ description: "유튜브 콘텐츠 오케스트레이터(감독자 패턴) — �
 
 이 문서는 팀장 **지미**(`youtube-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/youtube-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> youtube-team direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/youtube-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> youtube-team direct` 로 연다(팀장 소환 요구 면제).
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션, `~/.claude/skills/chief`). 사용자가 이 스킬을 직접 호출하지 않았다면 chief가 요청을 받아 브리프(목적·산출물·범위·민감도·게이트 여부·이전 산출물)와 함께 이 팀을 배정한 것이다. 브리프가 있으면 Phase 1에서 그대로 쓴다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`). 팀원 model은 역할 파일 값(팀장급 opus · 크루 sonnet · 검증 fable), 소환 시점 고정, 크루 중첩 소환 금지, 검증자 읽기 전용, Fable 동시 상주 ≤3, effort 단계를 따른다. 이 팀에서 **감독자 producer가 팀장 자리**이고 워커가 크루 자리다.
-- **자문·최종 게이트 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"최종 게이트"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
+- **자문·품질 검증 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"품질 검증"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
 
 ## 실행 모드: 에이전트 팀 (감독자 패턴)
 
@@ -30,7 +30,7 @@ description: "유튜브 콘텐츠 오케스트레이터(감독자 패턴) — �
 | 3 패키지 정합·수정 루프 | 에이전트 팀(producer 주도, ≤2라운드) | `high` | 제목·썸네일·훅 약속 일치 점검과 재작업 |
 | 4 검토 | 서브 에이전트(reviewer) | `xhigh` | 정책·사실·정합 독립 판정 |
 | 5 통합 | 리더 | `xhigh` | content.md 작성 |
-| 5-1 최종 게이트(선택) | 서브 에이전트 V①→V② | `xhigh` | chief 검증 게이트. 조건부 |
+| 5-1 품질 검증(선택) | 서브 에이전트 정밀 검증→최종 검증 | `xhigh` | chief 검증 게이트. 조건부 |
 | 6 정리·보고 | 리더 | `xhigh` | 보고·피드백 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 단계별 차이는 역할 파일 `effort:` 로 난다(chief §5). 위 표의 effort 열은 참고값이다.
@@ -58,11 +58,11 @@ description: "유튜브 콘텐츠 오케스트레이터(감독자 패턴) — �
 | seo | youtube-seo | sonnet | 제목·설명·태그·키워드 맵·업로드 시간 | youtube-seo-optimization | `_workspace/03_seo.md` |
 | thumbnail | youtube-thumbnail | opus | 썸네일 컨셉 3안·생성 프롬프트·A/B 조합 | youtube-thumbnail-concept | `_workspace/03_thumbnail.md` |
 | reviewer | youtube-reviewer | fable | 정책·저작권·광고 적합성·사실·정합 판정(도메인 검증) | youtube-content-review | `_workspace/05_reviewer_report.md` |
-| (V①·V②, 선택) | chief-verifier-v1 / -v2 | fable | 최종 게이트 | org-model §4.2 | `_workspace/06_gate_v1.md`, `06_gate_v2.md` |
+| (정밀·최종 검증, 선택) | chief-verifier-detail / -final | fable | 품질 검증 | org-model §4.2 | `_workspace/06_gate_detail.md`, `06_gate_final.md` |
 | (전략실장, 선택) | chief-strategist(이름 없음) | fable(`effort: max`) | 채널 전략 방향 갈림 자문 1회 | org-model §5 | `_workspace/02_strategist_advice.md` |
 | (리더) | — | 실장 세션(fable xhigh) | 게이트·통합·보고 | 이 스킬 | `content.md` |
 
-model 값은 `agents/<name>.md`의 `model:`과 같아야 하며 Agent 호출 시 그대로 `model` 매개변수에 넣는다. Fable 동시 상주는 최대 3(실장 + 2) — reviewer가 상주 중이면 V①·V②를 띄우지 않는다.
+model 값은 `agents/<name>.md`의 `model:`과 같아야 하며 Agent 호출 시 그대로 `model` 매개변수에 넣는다. Fable 동시 상주는 최대 3(실장 + 2) — reviewer가 상주 중이면 정밀·최종 검증을 띄우지 않는다.
 
 ## 산출물 경로
 
@@ -78,7 +78,7 @@ model 값은 `agents/<name>.md`의 `model:`과 같아야 하며 Agent 호출 시
 | `_workspace/03_script.md` · `03_seo.md` · `03_thumbnail.md` | 워커 산출물 |
 | `_workspace/04_producer_package.md` | producer 정합 점검표 + 통합 초안 |
 | `_workspace/05_reviewer_report.md` | 검토 판정 |
-| `_workspace/06_gate_v1.md` · `06_gate_v2.md` | 최종 게이트(선택) |
+| `_workspace/06_gate_detail.md` · `06_gate_final.md` | 품질 검증(선택) |
 | `content.md` | 최종 콘텐츠 패키지 |
 | `_workspace/07_render_brief.md` | 렌더 장면표·쓴 자산 목록(선택 렌더 레인, Phase 5-2) |
 
@@ -170,13 +170,13 @@ Agent(name: "reviewer", subagent_type: "youtube-reviewer", model: "fable",
 ```
 상충하는 내용(예: SEO 추천 제목과 producer 추천이 다름)은 삭제하지 않고 병기한다.
 
-### Phase 5-1: 최종 게이트 (선택) — 실행 모드: 서브 에이전트, effort `xhigh`
-**조건:** 사용자가 요청했거나, 사실 주장이 민감한 영상(건강·금융·법률·시사)이거나, 브랜드 협찬·광고 영상이면 실행한다. 그 외에는 생략하고 보고에 "최종 게이트 생략"을 적는다.
+### Phase 5-1: 품질 검증 (선택) — 실행 모드: 서브 에이전트, effort `xhigh`
+**조건:** 사용자가 요청했거나, 사실 주장이 민감한 영상(건강·금융·법률·시사)이거나, 브랜드 협찬·광고 영상이면 실행한다. 그 외에는 생략하고 보고에 "품질 검증 생략"을 적는다.
 1. reviewer 해산 확인(Fable 동시 상주 ≤3).
-2. `Agent(subagent_type: "chief-verifier-v1", model: "fable")` — `content.md` 경로와 판정 기준(형식·브리프 충족·명백한 오류)만 준다 → `06_gate_v1.md`.
-3. V① 통과분만 `Agent(subagent_type: "chief-verifier-v2", model: "fable")` — V① 통과 목록만 전달(판정 근거 미동봉) → `06_gate_v2.md`.
-4. 반려는 해당 워커가 수정 → 재통합 → V①부터 재검증 **1회**. 재반려는 경고와 함께 8절에 노출 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
-5. V①·V②가 안전 분류기 폴백으로 모델이 바뀌면 판정 파일에 실사용 모델을 적게 하고 리더가 가중치를 낮춰 재검토한다.
+2. `Agent(subagent_type: "chief-verifier-detail", model: "fable")` — `content.md` 경로와 판정 기준(형식·브리프 충족·명백한 오류)만 준다 → `06_gate_detail.md`.
+3. 정밀 검증 통과분만 `Agent(subagent_type: "chief-verifier-final", model: "fable")` — 정밀 검증 통과 목록만 전달(판정 근거 미동봉) → `06_gate_final.md`.
+4. 반려는 해당 워커가 수정 → 재통합 → 정밀 검증부터 재검증 **1회**. 재반려는 경고와 함께 8절에 노출 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
+5. 정밀·최종 검증이 안전 분류기 폴백으로 모델이 바뀌면 판정 파일에 실사용 모델을 적게 하고 리더가 가중치를 낮춰 재검토한다.
 
 ### Phase 5-2(선택): 렌더 레인 — HyperFrames, effort `high`
 사용자가 영상 렌더·인트로·쇼츠 MP4 제작을 요청할 때만 켠다. 기획·대본만 요청이면 생략하고 보고에도 적지 않는다. 고정 버전·명령·시범 수치·재설치는 `references/render-lane.md`.
@@ -187,7 +187,7 @@ Agent(name: "reviewer", subagent_type: "youtube-reviewer", model: "fable",
 
 ### Phase 6: 정리·보고 — effort `xhigh`
 1. `_workspace/` 보존(삭제 금지).
-2. 보고: `content.md` 경로 · **편성표**(팀원·model·effort·구역) · **동적 배정 이력**(재배정·재작업 횟수) · **검증 결과**(정합 루프 라운드, reviewer PASS/FIX·차단급, 최종 게이트 실행 여부와 통과/반려/재검증, Fable 폴백 여부) · **자문·외부 교차검증 호출 건수** · 주제 선택 방식(사용자/자동) · 다음 단계.
+2. 보고: `content.md` 경로 · **편성표**(팀원·model·effort·구역) · **동적 배정 이력**(재배정·재작업 횟수) · **검증 결과**(정합 루프 라운드, reviewer PASS/FIX·차단급, 품질 검증 실행 여부와 통과/반려/재검증, Fable 폴백 여부) · **자문·외부 교차검증 호출 건수** · 주제 선택 방식(사용자/자동) · 다음 단계.
 3. 피드백 요청: "대본 톤·제목 방향·썸네일 컨셉 중 손볼 부분이 있나요? 팀 구성이나 배정 방식을 바꾸고 싶은 점이 있나요?" (없으면 넘어간다)
 
 ## 데이터 흐름
@@ -207,14 +207,14 @@ brief.md · channel.md
                      ↓
           [reviewer fable] ─→ 05_reviewer_report.md ─(FIX)→ 워커 수정 → 재판정 1회
                      ↓
-          [리더 통합] ─→ content.md ─(선택)→ [V①] ─→ [V②] ─→ 06_gate_*.md
+          [리더 통합] ─→ content.md ─(선택)→ [정밀 검증] ─→ [최종 검증] ─→ 06_gate_*.md
                      ↓ (선택 · 렌더 요청 때만)
           07_render_brief.md ─→ [HyperFrames 렌더] ─→ MP4 ─→ [reviewer 저작권 1회]
 ```
 
 ## 결정적 오라클 · 수렴 판정 (`~/ju-harness-public/rules/oracles.md`)
 
-코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·V①)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
+코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·정밀 검증)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
 
 - **이 팀의 오라클 — 한국어 산문 정찰 + 제목 글자 수·태그 형식 체크**: `/humanize-scan  (통합 직후, 게이트 전)`. 실패 시: —. "확인 불가"만 나오면 미실행으로 보고(통과 아님).
 - **수렴 판정**: 검증 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir <실행 디렉터리> add <검증자> <판정> [발견 ID …]` 로 기록하고 `check` 로 본다. `STALL`(잔여가 줄지 않음)이면 더 돌지 않고 사용자 에스컬레이션, `OSCILLATION`(같은 ID 두 라운드 연속)이면 전략실장 자문 1회 또는 사용자 결정. 보고의 '검증' 줄에 `show` 표를 붙인다.
@@ -232,8 +232,8 @@ brief.md · channel.md
 | 사용자 주제 미선택(비대화) | producer 추천 1순위로 진행, 보고에 "자동 선택" |
 | 정합 2라운드 후 잔여 | 미해결로 패키지 8절에 노출 |
 | reviewer 차단급(정책·저작권) | 해소 전 "업로드 가능" 표기 금지, 수정안 제시 후 사용자 판단 |
-| 최종 게이트 재반려 | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '최종 게이트 미승인' 표기). S/M만 경고와 함께 통과, 사유를 8절에 노출 |
-| V①/V② Fable 폴백 | 판정 파일에 실사용 모델 기록, 가중치 낮춰 재검토 |
+| 품질 검증 재반려 | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '품질 검증 미승인' 표기). S/M만 경고와 함께 통과, 사유를 8절에 노출 |
+| 정밀·최종 검증 Fable 폴백 | 판정 파일에 실사용 모델 기록, 가중치 낮춰 재검토 |
 | 워커 산출물 상충 | 삭제하지 않고 병기, producer가 추천안 표기 |
 | 타임아웃 | 현재까지 산출물로 통합, 미완 항목 표시 |
 

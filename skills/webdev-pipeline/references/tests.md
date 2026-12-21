@@ -9,8 +9,8 @@
 3. Phase 2: designer가 화면 2개·계약 2개(C-1 주문 저장 확장, C-2 주문 조회 필드 추가)·비교안 작성 → 사용자 승인.
 4. Phase 3: backend가 additive 마이그레이션 + 액션 수정, frontend가 두 화면 수정, qa가 폼 name↔입력 키·응답 shape·캐시 갱신 경로 교차검증 → 수정 요청 1건 → 수정 완료 → 통과.
 5. Phase 4: releaser가 완료 기준 4개 통과, "수정 확인: 6개", 리뷰 자료·체크리스트 생성. Codex 교차검증(프로젝트 절차: review-packet.sh → codex-review.sh) → M 1건(메모 길이 미검증) → backend 수정 → qa 재검증 → 통과.
-5-1. Phase 4-1: 마이그레이션 포함 변경이므로 최종 게이트 실행. qa 해산 확인 → V① 통과 → V② 통과(반려 0) → 프로젝트 교차검증 절차(있으면) 안내.
-6. 결과: `docs/harness/webdev/store-order-delivery-memo/release.md` 생성, 편성표(designer/backend/frontend/qa=opus, releaser=sonnet, V①·V②=fable)·Codex 판정(반려 1→수정 1→통과, QA와 일치)·게이트 결과·자문 0회와 함께 사용자에게 배포 승인 요청.
+5-1. Phase 4-1: 마이그레이션 포함 변경이므로 품질 검증 실행. qa 해산 확인 → 정밀 검증 통과 → 최종 검증 통과(반려 0) → 프로젝트 교차검증 절차(있으면) 안내.
+6. 결과: `docs/harness/webdev/store-order-delivery-memo/release.md` 생성, 편성표(designer/backend/frontend/qa=opus, releaser=sonnet, 정밀·최종 검증=fable)·Codex 판정(반려 1→수정 1→통과, QA와 일치)·게이트 결과·자문 0회와 함께 사용자에게 배포 승인 요청.
 
 ### 에러 흐름
 1. Phase 3에서 frontend가 계약에 없는 `memoUpdatedAt` 필드를 사용 → qa가 B1 실패로 frontend·backend 양쪽에 수정 요청.

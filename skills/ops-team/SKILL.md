@@ -11,14 +11,14 @@ description: "운영 지원 오케스트레이터(활성) — ① 고객대응(�
 
 이 문서는 팀장 **토니**(`ops-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/ops-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> ops-team direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/ops-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> ops-team direct` 로 연다(팀장 소환 요구 면제).
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션, `~/.claude/skills/chief`). 사용자가 이 스킬을 직접 호출하지 않았다면 chief가 요청을 받아 브리프(목적·산출물·범위·민감도·게이트 여부·이전 산출물)와 함께 이 팀을 배정한 것이다. 브리프가 있으면 Phase 1에서 그대로 쓴다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`). 팀원 model은 역할 파일 값(팀장급 opus · 크루 sonnet · 검증 fable), 소환 시점 고정, 크루 중첩 소환 금지, 검증자 읽기 전용, Fable 동시 상주 ≤3, effort 단계를 따른다.
-- **자문·최종 게이트 호출 판단은 chief의 권한**이다. 기본 등급 M. 고객에게 나갈 문구·개인정보가 섞인 문의 로그·계약/환불 조건을 안내하는 답변은 L 이상, 계약서·약관 같은 법정 문서 조문을 인용하는 안내는 XL(`~/ju-harness-public/rules/task-grade-routing.md`). Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
+- **자문·품질 검증 호출 판단은 chief의 권한**이다. 기본 등급 M. 고객에게 나갈 문구·개인정보가 섞인 문의 로그·계약/환불 조건을 안내하는 답변은 L 이상, 계약서·약관 같은 법정 문서 조문을 인용하는 안내는 XL(`~/ju-harness-public/rules/task-grade-routing.md`). Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
 - **인접 팀 경계.** 릴리스 노트·공지·테크블로그(외부 독자용 서술) → research-team techwriter 레인. 문서의 시각 디자인 → design-team. FAQ 근본 원인이 제품 결함이면 → webdev-pipeline에 요구사항으로 체인. 업무 SOP·업종 FAQ의 **내용 기준**은 대상 저장소의 정책 문서·전용 스킬(프로젝트 참조 파일에 적힌 것)이 SSOT이고 이 팀은 그것을 **점검·갱신**한다.
 
 ## 민감 데이터·발송 규칙
@@ -37,7 +37,7 @@ description: "운영 지원 오케스트레이터(활성) — ① 고객대응(�
 | 1. 준비 | 리더 단독 | `xhigh` | 범위(어느 시스템·어느 문서·어느 기간 로그)와 민감도 결정 |
 | 2. 3레인 병렬 | 에이전트 팀 (3명) | `high` | "이 오류 문의가 많다"(FAQ) ↔ "매뉴얼에 그 화면이 없다"(docs) ↔ "답변에 쓸 조치"(support)는 서로 통보해야 한 번에 맞는다 |
 | 3. 통합·검증 | 서브 에이전트 (1명, fable) | `xhigh` | 답변·FAQ·문서 갱신안이 서로 모순되지 않는지, 근거 없는 안내가 없는지 독립 확인 |
-| 3.5 윤문·최종 게이트(조건부) | 플러그인 스킬 + 서브 에이전트 순차 | `xhigh` | 고객에게 나갈 문구는 사람 말이어야 하고, 계약·환불 안내는 게이트 |
+| 3.5 윤문·품질 검증(조건부) | 플러그인 스킬 + 서브 에이전트 순차 | `xhigh` | 고객에게 나갈 문구는 사람 말이어야 하고, 계약·환불 안내는 게이트 |
 | 4. 보고 | 리더 단독 | `xhigh` | 발송 승인·문서 반영 승인은 사용자 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 단계별 차이는 역할 파일 `effort:` 로 난다(chief §5). 위 표의 effort 열은 참고값이다.
@@ -57,7 +57,7 @@ description: "운영 지원 오케스트레이터(활성) — ① 고객대응(�
 - 각 역할 착수 전 해당 스킬 문서를 읽는다(같은 패키지의 `references/roles/<skill>.md`, 없으면 `.claude/skills/<skill>/SKILL.md`). 순서: ops-faq-analysis → ops-support-response → ops-docs-review → ops-kb-merge.
 - SendMessage 교차 통보는 각 산출 절 끝의 "교차 통보" 절로 대체한다.
 - 저장소·로그 파일이 없으면 사용자가 붙여 넣은 문의·문서를 입력으로 응답 본문의 절로 산출한다.
-- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증·최종 게이트 미실행`. humanize 플러그인이 없으면 "humanize 미실행"을 적는다.
+- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증·품질 검증 미실행`. humanize 플러그인이 없으면 "humanize 미실행"을 적는다.
 
 ## 에이전트 구성
 
@@ -67,10 +67,10 @@ description: "운영 지원 오케스트레이터(활성) — ① 고객대응(�
 | faq | ops-faq-analyst | sonnet | FAQ 분석: 로그 분류·빈도·근본 원인·FAQ 초안·개선 티켓 후보 | ops-faq-analysis | `_workspace/02_faq_analysis.md` |
 | docs | ops-docs-editor | sonnet | 문서 점검: 도움말·가이드·매뉴얼 vs 실제 동작 대조, 첫 사용 마찰 점검, 갱신 초안(diff) | ops-docs-review | `_workspace/02_docs_review.md`, `_workspace/docs_patch/` |
 | kb | ops-kb-synthesizer | fable | 통합·검증: 모순·근거 없는 안내 점검, support-kb.md 병합 | ops-kb-merge | `support-kb.md` |
-| (조건부) V① / V② | chief-verifier-v1 / -v2 | fable | 최종 게이트 | org-model §4.2 | `_workspace/04_gate_v1.md`, `04_gate_v2.md` |
+| (조건부) 정밀·최종 검증 | chief-verifier-detail / -final | fable | 품질 검증 | org-model §4.2 | `_workspace/04_gate_detail.md`, `04_gate_final.md` |
 | (선택) 전략실장 | chief-strategist (이름 없음) | fable·max | 정책 해석(환불·계약)이 갈릴 때 1회 | org-model §5 | `_workspace/04_advice.md` |
 
-`model` 값은 `agents/<subagent_type>.md`의 `model:`과 같다. support는 고객에게 나갈 말을 고르는 판단 작업이라 opus, faq·docs는 분류·대조 크루라 sonnet(판단이 많이 섞이는 문서 — 계약·정책 매뉴얼 — 면 실장 재량으로 docs를 opus로 승격, 보고에 명시). Fable은 실장 + 동시 상주 2까지이므로 kb가 끝난 뒤 V①·V②를 소환한다.
+`model` 값은 `agents/<subagent_type>.md`의 `model:`과 같다. support는 고객에게 나갈 말을 고르는 판단 작업이라 opus, faq·docs는 분류·대조 크루라 sonnet(판단이 많이 섞이는 문서 — 계약·정책 매뉴얼 — 면 실장 재량으로 docs를 opus로 승격, 보고에 명시). Fable은 실장 + 동시 상주 2까지이므로 kb가 끝난 뒤 정밀·최종 검증을 소환한다.
 
 ## 산출물 경로
 
@@ -83,7 +83,7 @@ description: "운영 지원 오케스트레이터(활성) — ① 고객대응(�
 | 레인 산출 | `D/_workspace/02_support_responses.md`, `02_error_dictionary.md`, `02_faq_analysis.md`, `02_docs_review.md`, `docs_patch/*.diff.md` |
 | 통합 검증 로그 | `D/_workspace/03_kb_check.md` |
 | 윤문 전후 | `D/_workspace/03_humanize.md`(scan 결과·변경률) |
-| 최종 게이트·자문 | `D/_workspace/04_gate_v1.md`, `04_gate_v2.md`, `04_advice.md` |
+| 품질 검증·자문 | `D/_workspace/04_gate_detail.md`, `04_gate_final.md`, `04_advice.md` |
 | 이전 KB 보존 | `D/_workspace/03_support-kb_prev.md` |
 | **최종** | `D/support-kb.md` (+ 문서 갱신은 `docs_patch/`를 승인 후 원 문서에 반영) |
 | 프로젝트 참조 | 대상 저장소 `.harness/team-refs/ops-team.md` · 하네스 자체 문서는 `references/self-harness.md` |
@@ -145,22 +145,22 @@ Agent(name: "kb", subagent_type: "ops-kb-synthesizer", model: "fable",
 ```
 반환값에서 모순 수·근거 없는 안내 수·익명화 누락 수·FAQ 항목 수·문서 갱신 초안 수·개선 티켓 후보 수를 받는다. kb(fable)는 반환 즉시 해산된 것으로 본다.
 
-### Phase 3.5: 윤문(기본) · 최종 게이트(조건부) · 자문(선택) (실장 effort `xhigh`)
+### Phase 3.5: 윤문(기본) · 품질 검증(조건부) · 자문(선택) (실장 effort `xhigh`)
 
 **A. 한국어 윤문 — 기본.** `support-kb.md`의 고객 답변·FAQ 본문·매뉴얼 서술부에 `/humanize-scan`(파일·서브에이전트 0). 손볼 게 많으면 `/humanize`(변경률 30% 경고·50% 중단). 조문·수치·화면 이름·명령어는 바이트 단위 보존 — 윤문 뒤 kb가 아닌 리더가 diff로 확인한다. 결과·변경률을 `03_humanize.md`에. 플러그인이 없으면 "humanize 미실행".
 
-**B. 최종 게이트 — 조건부.** 조건: 사용자가 요청했거나, 등급 L 이상(고객 발송 문구·계약/환불/법규 안내·개인정보 포함 로그). 아니면 생략하고 보고에 "최종 게이트 미실행(등급 M)".
+**B. 품질 검증 — 조건부.** 조건: 사용자가 요청했거나, 등급 L 이상(고객 발송 문구·계약/환불/법규 안내·개인정보 포함 로그). 아니면 생략하고 보고에 "품질 검증 미실행(등급 M)".
 1. kb 해산 확인(Fable 상주 ≤3).
-2. V① — `Agent(subagent_type: "chief-verifier-v1", model: "fable", prompt: "검토 대상: D/support-kb.md (근거 확인용 02_*·03_kb_check.md 열람 가능). 형식·근거(조문·문서 경로) 유무·익명화·레인 간 모순·명백한 오류를 전수 점검해 판정을 04_gate_v1.md 에. 수정 금지.")`.
-3. V① 통과분만 V② — `Agent(subagent_type: "chief-verifier-v2", model: "fable", prompt: "검토 대상: D/support-kb.md 중 V① 통과 항목(목록만, 근거 미동봉). 고객 관점 실행 가능성·톤 적정성·개선 티켓 우선순위의 판단 품질 최종 판정을 04_gate_v2.md 에. 수정 금지.")`.
-4. 판정 어휘 `APPROVE / REQUEST_CHANGES / UNVERIFIED`. 반려분은 해당 레인 1회 재호출 → kb 재통합 → V①부터 1회. 같은 발견 2회 반려면 사용자에게.
+2. 정밀 검증 — `Agent(subagent_type: "chief-verifier-detail", model: "fable", prompt: "검토 대상: D/support-kb.md (근거 확인용 02_*·03_kb_check.md 열람 가능). 형식·근거(조문·문서 경로) 유무·익명화·레인 간 모순·명백한 오류를 전수 점검해 판정을 04_gate_detail.md 에. 수정 금지.")`.
+3. 정밀 검증 통과분만 최종 검증 — `Agent(subagent_type: "chief-verifier-final", model: "fable", prompt: "검토 대상: D/support-kb.md 중 정밀 검증 통과 항목(목록만, 근거 미동봉). 고객 관점 실행 가능성·톤 적정성·개선 티켓 우선순위의 판단 품질 최종 판정을 04_gate_final.md 에. 수정 금지.")`.
+4. 판정 어휘 `APPROVE / REQUEST_CHANGES / UNVERIFIED`. 반려분은 해당 레인 1회 재호출 → kb 재통합 → 정밀 검증부터 1회. 같은 발견 2회 반려면 사용자에게.
 5. **자문 훅(선택):** 환불·계약 조문 해석이 갈리면 `chief-strategist` 1회(이름 없는 서브에이전트, `model: "fable"`, effort max). 자문 요청서에는 익명화된 사례만. 결과 `04_advice.md`, KB "결정 필요"에 병기.
 
 ### Phase 4: 보고 (실장 effort `xhigh`)
 **실행 모드:** 리더 단독
 
 1. `D/support-kb.md` 요약 전달: FAQ 상위 5(빈도·근본 원인), 답변 초안 수와 발송 대기 목록, 오류코드 사전 증감, 문서 갱신 초안 수(파일·절), 개선 티켓 후보.
-2. 보고에 포함: **편성표**(팀원·model·effort·레인), **등급**, **검증**(kb 모순·근거 없는 안내 수, 윤문 변경률, 최종 게이트 판정·재검증 횟수, Fable 폴백 여부), **자문** 호출 수, 산출물 목록, **원 문서·코드를 수정하지 않았고 고객에게 발송하지 않았음**.
+2. 보고에 포함: **편성표**(팀원·model·effort·레인), **등급**, **검증**(kb 모순·근거 없는 안내 수, 윤문 변경률, 품질 검증 판정·재검증 횟수, Fable 폴백 여부), **자문** 호출 수, 산출물 목록, **원 문서·코드를 수정하지 않았고 고객에게 발송하지 않았음**.
 3. 승인이 필요한 다음 단계를 분리해 묻는다: ① 답변 발송(누가·언제) ② `docs_patch/` 원 문서 반영(webdev-pipeline 또는 리더가 적용) ③ 개선 티켓 → webdev-pipeline 체인.
 4. 피드백: "답변 톤·FAQ 분류·문서 범위에서 고칠 부분이 있나요? 정기(월간) FAQ 분석으로 돌릴까요?"
 
@@ -176,13 +176,13 @@ Agent(name: "kb", subagent_type: "ops-kb-synthesizer", model: "fable",
                  ↓ Read
    Agent(kb, fable) → 03_kb_check.md → D/support-kb.md
                  ↓ /humanize-scan → (/humanize) → 03_humanize.md
-                 ↓ (조건부) V① → V② → 04_gate_*.md · (선택) 전략실장 → 04_advice.md
+                 ↓ (조건부) 정밀 검증 → 최종 검증 → 04_gate_*.md · (선택) 전략실장 → 04_advice.md
         [리더: 요약·판정·편성표 보고 → 발송/반영/티켓 승인 요청]
 ```
 
 ## 결정적 오라클 · 수렴 판정 (`~/ju-harness-public/rules/oracles.md`)
 
-코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·V①)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
+코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·정밀 검증)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
 
 - **이 팀의 오라클 — 내부 링크·앵커 실재**: `python3 ~/ju-harness-public/scripts/oracles/oracle-links.py <점검 문서 디렉터리> --out D/_workspace/03_oracle_links.md`. 실패 시: 끊어진 링크는 docs 레인 diff 초안에 포함. "확인 불가"만 나오면 미실행으로 보고(통과 아님).
 - **수렴 판정**: 검증 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir <실행 디렉터리> add <검증자> <판정> [발견 ID …]` 로 기록하고 `check` 로 본다. `STALL`(잔여가 줄지 않음)이면 더 돌지 않고 사용자 에스컬레이션, `OSCILLATION`(같은 ID 두 라운드 연속)이면 전략실장 자문 1회 또는 사용자 결정. 보고의 '검증' 줄에 `show` 표를 붙인다.
@@ -202,7 +202,7 @@ Agent(name: "kb", subagent_type: "ops-kb-synthesizer", model: "fable",
 | 계약·환불 안내의 근거(조문) 없음 | 해당 문장을 "담당자 확인 후 안내"로 치환하고 결정 필요에 기록. 지어내지 않는다 |
 | kb 실패 | 1회 재호출. 재실패 시 리더가 레인 산출을 이어 붙인 임시 KB + "미통합·미검증", 게이트 UNVERIFIED |
 | humanize 변경률 50% 중단 | 윤문 전 버전 유지, `03_humanize.md`에 사유. 조문·수치 변경이 감지되면 윤문 결과 전체 폐기 |
-| V①/V② Fable 상주 초과·폴백 | kb 해산 확인 후 재소환. 못 돌리면 UNVERIFIED로 보고(통과 아님) |
+| 정밀·최종 검증 Fable 상주 초과·폴백 | kb 해산 확인 후 재소환. 못 돌리면 UNVERIFIED로 보고(통과 아님) |
 | 단독 모드에서 로그가 너무 큼 | 기간·유형을 나눠 받고 "부분 분석" 표기 |
 
 ## 테스트 시나리오

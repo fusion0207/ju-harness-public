@@ -9,6 +9,8 @@ MODE="${1:-link}"
 SKILL_PREFIXES="research webdev audit datapipe campaign strategy design youtube cost ops lib"
 AGENT_PREFIXES="research webdev audit datapipe campaign strategy design youtube chief cost ops lib"
 mkdir -p ~/.claude/skills ~/.claude/agents
+# 이름이 바뀐 역할 파일의 옛 링크(이 저장소를 가리키는데 원본이 없어진 것)를 지운다
+for l in ~/.claude/agents/*.md; do if [ -L "$l" ] && [ ! -e "$l" ]; then case "$(readlink "$l")" in "$ROOT"/*) rm "$l";; esac; fi; done
 n=0
 BK="$HOME/.claude/backup-ju/$(date +%Y%m%d-%H%M%S)"
 # 사용자가 만든 같은 이름 파일·폴더는 지우지 않고 옮겨 둔다. 링크는 원본이 따로 있으므로 그대로 바꾼다

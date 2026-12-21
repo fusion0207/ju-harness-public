@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """stage-time.py — 검증 단계별 소요 시간 기록 (rules/verification-tiers.md §7). 다음 검토를 추정이 아니라 실측으로 하기 위해.
 
-  python3 ~/ju-harness-public/scripts/stage-time.py --dir D start <단계> [메모]     예) start codex-2  /  start v1  /  start e2e
+  python3 ~/ju-harness-public/scripts/stage-time.py --dir D start <단계> [메모]     예) start codex-2  /  start detail  /  start e2e
   python3 ~/ju-harness-public/scripts/stage-time.py --dir D end   <단계> [결과]     예) end codex-2 "H0 M1 L3"
   python3 ~/ju-harness-public/scripts/stage-time.py --dir D show                    단계별 표(markdown) — 보고 '검증' 줄에 붙인다
   python3 ~/ju-harness-public/scripts/stage-time.py --sum <저장소 루트>              docs/harness/**/_workspace 전체 합산(단계 종류별 평균·합계)
 파일: D/_workspace/stage_times.jsonl  {ts, stage, event:start|end, note}  (KST, 추가만 — 지우지 않는다)
-단계 이름 관례: impl · qa · e2e · codex-<회차> · v1 · v2 · fix-<회차>
+단계 이름 관례: impl · qa · e2e · codex-<회차> · detail · final · fix-<회차>
 """
 import datetime as _dt
 import glob

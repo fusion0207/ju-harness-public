@@ -9,7 +9,7 @@
 |---|---|---|---|
 | **A. 워크플로** | 런타임이 실행하는 JS 스크립트가 서브에이전트 수십 개를 돌린다. 중간 결과는 스크립트 변수에, 컨텍스트엔 최종 결과만 | 목록·검증 기준·반복 조건을 **코드로 미리 정할 수 있을 때** — 파일별 감사 fan-out, 다수 출처 교차검증, "통과까지 반복(두 라운드 진전 없으면 중단)", 적대적 재검증 | `~/ju-harness-public/workflows/*.js`(저장형 커맨드), 파일럿 `/audit-fanout` |
 | **B. 협업(이름 붙인 서브에이전트)** | 한 메시지에서 `Agent(name:, subagent_type:, model:, run_in_background:)` 를 병렬 호출. 이름 붙인 서브에이전트끼리 `SendMessage`, Task 도구가 있으면 공유 작업 목록 | 팀원이 발견을 주고받으며 조율해야 할 때(조사 3명 병렬, 설계·구현·QA 교차) | 팀 11 의 "에이전트 팀" Phase. 공유 대장 `_workspace/00_tasks.md` |
-| **C. 단발 위임** | `Agent()` 한 번(또는 한 메시지에 병렬), 이름 없음 | 결과만 필요하고 팀원 간 대화가 없을 때 — 검증자(V①·V②·도메인 검증자), 전략실장, 집필 | 검증·게이트·자문 Phase |
+| **C. 단발 위임** | `Agent()` 한 번(또는 한 메시지에 병렬), 이름 없음 | 결과만 필요하고 팀원 간 대화가 없을 때 — 검증자(정밀·최종 검증·도메인 검증자), 전략실장, 집필 | 검증·게이트·자문 Phase |
 
 선택 순서: A 가 가능한가(코드로 쓸 수 있나) → 아니면 대화·맥락 유지가 품질을 올리나(B) → 아니면 C. Phase 마다 성격이 다르면 섞는다(팀 11 이 이미 B+C 하이브리드).
 
@@ -54,9 +54,9 @@
 | `codex exec 를 백그라운드로 부를 때는 표준입력을 닫는다(< /dev/null).` | Codex 를 부르는 모든 자리 | 'Reading additional input from stdin' 대기로 시간 초과 |
 | `여러 팀이 같은 D 를 쓰면 편성표는 _workspace/00_staffing-<팀>.md 로 나눈다.` | 체인·협업 팀장 | 공용 편성표 덮어쓰기 |
 | `외부 출처(게시 여부·공고·가격)에 대한 결론은 실측(실제 조회 결과 원문)을 붙여야 확정한다.` | 팀장·리서치 크루 | 확인 없는 '출처 미게시' 결론이 틀림 |
-| `V①(리처드)은 git·Bash 가 없다 — 실장이 git diff·diff --stat·status 결과를 _workspace/v1-input/ 에 파일로 넘긴다.` (실장 스스로) | V① 소환 직전 | V① 이 변경 범위를 못 봄 |
+| `정밀 검증(리처드)은 git·Bash 가 없다 — 실장이 git diff·diff --stat·status 결과를 _workspace/detail-input/ 에 파일로 넘긴다.` (실장 스스로) | 정밀 검증 소환 직전 | 정밀 검증이 변경 범위를 못 봄 |
 | `(Codex 패킷) 읽기 전용 샌드박스라 전체 시험이 안 돌 수 있다(/tmp EROFS·spawnSync EPERM) — 전체 시험 결과는 첨부한 Claude 쪽 결과를 믿고, 결함만 찾아라. 시험을 못 돌린 것만으로 '보류'를 내지 않는다.` | Codex 교차검증 패킷 | 샌드박스 제약만으로 '보류' 판정 |
-| `검증 소환 동안 이 worktree 를 고치지 않는다.` (실장 스스로) | V①·V②·Codex 소환 직전 | 리비전 고정 안 됨 지적 — 체크포인트 커밋 뒤 소환 |
+| `검증 소환 동안 이 worktree 를 고치지 않는다.` (실장 스스로) | 정밀·최종 검증·Codex 소환 직전 | 리비전 고정 안 됨 지적 — 체크포인트 커밋 뒤 소환 |
 
 ## 쓰지 않는 방식과 현행
 
@@ -80,7 +80,7 @@
 - 결과 파일(오라클·loop_state·게이트 판정)은 에이전트가 `_workspace/` 에 쓴다 — 스크립트는 파일을 못 만든다.
 - **집행 훅 가시성(맥에서 1회 실측 필요):** 워크플로가 띄우는 에이전트는 `Agent` 도구를 거치지 않아 PreToolUse 예산·소환 거부 훅이 보지 못할 수 있다. SubagentStart/Stop 트레이스가 잡히는지 `harness-roster.py` 로 확인하고, 안 잡히면 워크플로 임무는 보고에 "워크플로 N 에이전트(훅 외)" 를 적는다.
 - 크기 가이드 `/config workflowSizeGuideline` (기본 medium <10). 25 에이전트·1.5M 토큰 초과 경고. 요구 버전: Claude Code v2.1.248+(`/workflow-authoring`), 저장 위치 `~/.claude/workflows/`(개인) — `bash ~/ju-harness-public/scripts/harness-link-workflows.sh` 가 `~/ju-harness-public/workflows/*.js` 를 링크한다.
-- 파일럿: `/audit-fanout <git 범위>` — 변경 파일 목록 → 파일별 감사(`audit-security`) → 발견 병합·랭킹(`audit-synthesizer`) → 적대적 재검증(`chief-verifier-v1`, 반박 못 한 발견만 남김) → `_workspace/wf_audit_report.md`. 현행 audit-team 레인과 같은 입력으로 돌려 eval·roster 로 비교한 뒤 확장(research 교차검증 → strategy 레드팀).
+- 파일럿: `/audit-fanout <git 범위>` — 변경 파일 목록 → 파일별 감사(`audit-security`) → 발견 병합·랭킹(`audit-synthesizer`) → 적대적 재검증(`chief-verifier-detail`, 반박 못 한 발견만 남김) → `_workspace/wf_audit_report.md`. 현행 audit-team 레인과 같은 입력으로 돌려 eval·roster 로 비교한 뒤 확장(research 교차검증 → strategy 레드팀).
 
 ## 단독 모드 (팀 모드가 아닐 때 — 클라우드·일반 채팅)
 
@@ -90,7 +90,7 @@
 - `SendMessage` 공유·조율은 산출물의 '공유 대상'/'계약' 절에 적는 것으로 대체한다.
 - 저장소가 없으면 `_workspace/` 파일 대신 응답 본문의 절(같은 제목)로 산출하고, 긴 산출물은 단계별로 나눠 응답한다.
 - WebSearch/WebFetch 가 없으면 사용자 제공 자료와 모델 지식으로 진행하되 그 주장에 '미검증' 태그를 붙인다.
-- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 팀 검증·최종 게이트·Codex 를 실행한 것처럼 보고하지 않는다. 오라클 스크립트(`~/ju-harness-public/scripts/oracles/`)가 없는 환경이면 "오라클 미실행" 으로 적는다(통과 아님).
+- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 팀 검증·품질 검증·Codex 를 실행한 것처럼 보고하지 않는다. 오라클 스크립트(`~/ju-harness-public/scripts/oracles/`)가 없는 환경이면 "오라클 미실행" 으로 적는다(통과 아님).
 
 ## 공식 문서
 

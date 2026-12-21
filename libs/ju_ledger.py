@@ -40,7 +40,7 @@ JR_MARK = "[합동 검토 의견서]"
 KNOWN_TEAMS = ("research", "webdev", "audit", "datapipe", "campaign", "strategy", "design", "youtube", "cost", "ops", "lib")
 NICK = {"research": "가트너", "webdev": "에반", "audit": "밥", "datapipe": "랄프", "campaign": "데이비드", "strategy": "마이클",
         "design": "조니", "youtube": "지미", "cost": "월튼", "ops": "토니", "lib": "듀이",
-        "main": LN, "squad": f"{LN} 편성", "strategist": "찰리", "gate": "게이트(V①V②)", "codex": "샘", "other": "기타"}
+        "main": LN, "squad": f"{LN} 편성", "strategist": "찰리", "gate": "품질 검증", "codex": "샘", "other": "기타"}
 
 
 # ---------- 공통 ----------

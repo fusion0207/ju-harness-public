@@ -11,14 +11,14 @@ description: "사업전략 오케스트레이터 — 리서치(research-team 재
 
 이 문서는 팀장 **마이클**(`strategy-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/strategy-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> strategy-team direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/strategy-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> strategy-team direct` 로 연다(팀장 소환 요구 면제).
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션, `~/.claude/skills/chief`). 사용자가 이 스킬을 직접 호출하지 않았다면 chief가 요청을 받아 브리프(목적·산출물·범위·민감도·게이트 여부·이전 산출물)와 함께 이 팀을 배정한 것이다. 브리프가 있으면 Phase 1에서 그대로 쓴다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`). 팀원 model은 역할 파일 값(팀장급 opus · 크루 sonnet · 검증 fable), 소환 시점 고정, 크루 중첩 소환 금지, 검증자 읽기 전용, Fable 동시 상주 ≤3, effort 단계를 따른다.
-- **자문·최종 게이트 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"최종 게이트"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
+- **자문·품질 검증 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"품질 검증"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
 
 **외부 참고 서가:** 설계도 `references/h100/`(harness-100: 43 창업 런칭·51 투자자 보고·52 시나리오·53 재무 모델 — 하위 스킬 지식만 참고, 편성은 이 문서가 우선). 공공 데이터는 `~/ju-harness-public/skills/lib-team/shelf/k-skill/<도구>/instruction.md`(공개 조회 전용 — 우리 데이터 질의 금지, 공식 키 우선, npx 금지; 목록 `lib-team/references/catalog.md` E) — KOSIS·ECOS·DART·LOCALDATA·점포 생존 레이더. 정부과제 계획서·제안서·계약 검토는 lib-team(듀이).
 
@@ -31,7 +31,7 @@ description: "사업전략 오케스트레이터 — 리서치(research-team 재
 | 3 분석·전략·재무 | 에이전트 팀(3명 병렬 + SendMessage) | `high` | 수치↔전략↔재무가 서로의 입력. 실시간 조율이 품질을 결정 |
 | 4 레드팀(+자문 훅) | 서브 1명 (+전략실장·Codex 선택) | `xhigh`(판정) / `high`(팀원 재수정) | 독립 검증. 팀과 분리되어야 객관성 유지 |
 | 5 문서화 | 서브 1명 | `high` | 편집 작업. 통신 불필요 |
-| 5-1 최종 게이트(기본 실행) | 서브 V①→V② 순차 | `xhigh` | 투자·재무 판단 산출물은 민감 산출물 |
+| 5-1 품질 검증(기본 실행) | 서브 정밀 검증→최종 검증 순차 | `xhigh` | 투자·재무 판단 산출물은 민감 산출물 |
 | 6 정리·보고 | 오케스트레이터 | `xhigh` | 최종 판단·보고 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 단계별 차이는 역할 파일 `effort:` 로 난다(chief §5). 위 표의 effort 열은 참고값이다.
@@ -47,7 +47,7 @@ description: "사업전략 오케스트레이터 — 리서치(research-team 재
 - SendMessage 공유·조율은 산출물의 '공유 대상'/'계약' 절에 적는 것으로 대체한다.
 - 저장소가 없으면 `_workspace/` 파일 대신 응답 본문의 절(같은 제목)로 산출하고, 긴 산출물은 단계별로 나눠 응답한다.
 - WebSearch/WebFetch가 없으면 사용자 제공 자료와 모델 지식으로 진행하되 그 주장에 '미검증' 태그를 붙인다.
-- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 레드팀·최종 게이트·전략실장 자문을 팀으로 실행한 것처럼 보고하지 않는다(org-model §0과 같은 취지).
+- 산출물 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 레드팀·품질 검증·전략실장 자문을 팀으로 실행한 것처럼 보고하지 않는다(org-model §0과 같은 취지).
 
 ## 에이전트 구성
 
@@ -61,10 +61,10 @@ description: "사업전략 오케스트레이터 — 리서치(research-team 재
 | (전략실장, 선택) | chief-strategist(이름 없음) | fable(`effort: max`) | 전략 옵션·재무 가정 갈림 자문 1회 | org-model §5 | `_workspace/04_strategist_advice.md` |
 | (외부 용역자문, 선택) | Codex CLI(`call-codex.py`) | gpt-5.6-sol xhigh | 모델 간 교차검증 | org-model §7 | `_workspace/04_codex_review.md` |
 | ir | strategy-ir | opus | 전략 보고서·IR 덱·기관 요약 | strategy-ir-deck | `strategy.md`, `ir-deck.md` |
-| V①·V②(기본 실행) | chief-verifier-v1 / -v2 | fable | 최종 게이트(형식·기준 → 판단 품질) | org-model §4.2 | `_workspace/05_gate_v1.md`, `05_gate_v2.md` |
+| 정밀·최종 검증(기본 실행) | chief-verifier-detail / -final | fable | 품질 검증(형식·기준 → 판단 품질) | org-model §4.2 | `_workspace/05_gate_detail.md`, `05_gate_final.md` |
 | (리더) | — | 실장 세션(fable xhigh) | 편성·통합·보고 | 이 스킬 | — |
 
-model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 시 그대로 `model` 매개변수에 넣는다. Fable 동시 상주는 최대 3(실장 + 2) — reviewer·전략실장은 반환 후 소멸하므로 V①·V② 소환 전 남아 있는 Fable 팀원이 없는지 확인한다.
+model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 시 그대로 `model` 매개변수에 넣는다. Fable 동시 상주는 최대 3(실장 + 2) — reviewer·전략실장은 반환 후 소멸하므로 정밀·최종 검증 소환 전 남아 있는 Fable 팀원이 없는지 확인한다.
 
 ## 워크플로우
 
@@ -138,20 +138,20 @@ model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 �
 
 `Agent(name: "ir", subagent_type: "strategy-ir", model: "opus")` — 입력: `03_*.md`, `04_reviewer_report.md`, (있으면) `04_strategist_advice.md`·`04_codex_review.md`, brief(독자·형식). 출력 `R/strategy.md`, `R/ir-deck.md`, 필요 시 `R/bank-summary.md`. pptx/xlsx 요청이면 해당 스킬이 있을 때만 변환 지시.
 
-### Phase 5-1: 최종 게이트 (기본 실행) — **실행 모드: 서브 에이전트, effort `xhigh`**
+### Phase 5-1: 품질 검증 (기본 실행) — **실행 모드: 서브 에이전트, effort `xhigh`**
 
 투자·재무 판단이 담긴 `strategy.md`·`ir-deck.md`는 민감 산출물이므로 **사용자가 생략을 말하지 않는 한 실행**한다.
 
 1. Fable 팀원 잔존 확인(reviewer·전략실장은 소멸 상태여야 함, 동시 상주 ≤3).
-2. `Agent(subagent_type: "chief-verifier-v1", model: "fable")` — 프롬프트에는 `strategy.md`·`ir-deck.md` 경로와 판정 기준(형식·brief 기준 충족·수치 표기 오류·출처 누락 같은 명백한 오류)만 준다. 출력 `_workspace/05_gate_v1.md`(항목별 통과/반려).
-3. V① 통과분만 `Agent(subagent_type: "chief-verifier-v2", model: "fable")` — V① 통과 목록만 전달하고 V①의 판정 근거는 주지 않는다. 판단 품질(가정의 타당성·결론과 근거의 연결·독자 적합)을 보고 통과/반려를 결정, 출력 `_workspace/05_gate_v2.md`.
-4. 반려 항목은 원인 에이전트(planner/finance/analyst/ir)를 서브로 재호출해 수정 → ir 재문서화 → V①부터 재검증 **1회**. 재반려는 경고와 함께 통과시키고 최종 문서 "미해결 리스크"에 노출 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
-5. V①·V②가 안전 분류기 폴백으로 Opus로 바뀌었으면 판정 파일에 "실사용 모델"을 적게 하고, 리더가 가중치를 낮춰 재검토한다.
+2. `Agent(subagent_type: "chief-verifier-detail", model: "fable")` — 프롬프트에는 `strategy.md`·`ir-deck.md` 경로와 판정 기준(형식·brief 기준 충족·수치 표기 오류·출처 누락 같은 명백한 오류)만 준다. 출력 `_workspace/05_gate_detail.md`(항목별 통과/반려).
+3. 정밀 검증 통과분만 `Agent(subagent_type: "chief-verifier-final", model: "fable")` — 정밀 검증 통과 목록만 전달하고 정밀 검증의 판정 근거는 주지 않는다. 판단 품질(가정의 타당성·결론과 근거의 연결·독자 적합)을 보고 통과/반려를 결정, 출력 `_workspace/05_gate_final.md`.
+4. 반려 항목은 원인 에이전트(planner/finance/analyst/ir)를 서브로 재호출해 수정 → ir 재문서화 → 정밀 검증부터 재검증 **1회**. 재반려는 경고와 함께 통과시키고 최종 문서 "미해결 리스크"에 노출 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
+5. 정밀·최종 검증이 안전 분류기 폴백으로 Opus로 바뀌었으면 판정 파일에 "실사용 모델"을 적게 하고, 리더가 가중치를 낮춰 재검토한다.
 
 ### Phase 6: 정리·보고
 
 1. `_workspace/` 보존.
-2. 사용자에게 보고: 최종 파일 경로 · **편성표**(팀원·model·effort·구역) · **검증 결과**(레드팀 R1/R2 판정, 최종 게이트 통과/반려/재검증 횟수 또는 생략 사유, Fable 폴백 발생 여부) · **자문·외부 교차검증 호출 건수**(전략실장 0~1회, Codex 0~1회와 일치/불일치) · 결정 필요 사항 · 미해결 리스크 · 누락(리서치 폴백·DB 미집계 등).
+2. 사용자에게 보고: 최종 파일 경로 · **편성표**(팀원·model·effort·구역) · **검증 결과**(레드팀 R1/R2 판정, 품질 검증 통과/반려/재검증 횟수 또는 생략 사유, Fable 폴백 발생 여부) · **자문·외부 교차검증 호출 건수**(전략실장 0~1회, Codex 0~1회와 일치/불일치) · 결정 필요 사항 · 미해결 리스크 · 누락(리서치 폴백·DB 미집계 등).
 3. 피드백 요청: "결과에서 개선할 부분이 있나요? 팀 구성이나 흐름에서 바꾸고 싶은 점이 있나요?"
 
 ## 데이터 흐름
@@ -170,7 +170,7 @@ model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 �
                            ↓ (선택: 갈림) [전략실장 fable max] → [Codex] → 04_*_advice/review
                         [ir] → strategy.md · ir-deck.md
                            ↓ (기본 실행)
-             [V① fable] → 05_gate_v1 → [V② fable] → 05_gate_v2 (반려 → 수정 → 재검증 1회)
+             [정밀 검증 fable] → 05_gate_detail → [최종 검증 fable] → 05_gate_final (반려 → 수정 → 재검증 1회)
 ```
 
 ## 산출물 경로
@@ -182,12 +182,12 @@ model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 �
 | 분석·전략·재무 | `R/_workspace/03_analyst_analysis.md`, `03_planner_strategy.md`, `03_finance_plan.md` |
 | 레드팀 | `R/_workspace/04_reviewer_report.md` |
 | 자문(선택) | `R/_workspace/04_strategist_advice.md`, `04_codex_review.md` |
-| 최종 게이트 | `R/_workspace/05_gate_v1.md`, `05_gate_v2.md` |
+| 품질 검증 | `R/_workspace/05_gate_detail.md`, `05_gate_final.md` |
 | 최종 | `R/strategy.md`, `R/ir-deck.md`, (선택) `R/bank-summary.md` |
 
 ## 결정적 오라클 · 수렴 판정 (`~/ju-harness-public/rules/oracles.md`)
 
-코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·V①)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
+코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·정밀 검증)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
 
 - **이 팀의 오라클 — 숫자 정합(표 합계·비율·합산 식·같은 지표 다른 값)**: `python3 ~/ju-harness-public/scripts/oracles/oracle-numbers.py R/strategy.md R/ir-deck.md R/_workspace/03_finance_plan.md --out R/_workspace/03_oracle_numbers.md`. 실패 시: T1~T3 불일치는 finance/analyst 가 고친 뒤 reviewer 소환. T4 는 시점·정의를 문장에 명시. "확인 불가"만 나오면 미실행으로 보고(통과 아님).
 - **수렴 판정**: 검증 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir <실행 디렉터리> add <검증자> <판정> [발견 ID …]` 로 기록하고 `check` 로 본다. `STALL`(잔여가 줄지 않음)이면 더 돌지 않고 사용자 에스컬레이션, `OSCILLATION`(같은 ID 두 라운드 연속)이면 전략실장 자문 1회 또는 사용자 결정. 보고의 '검증' 줄에 `show` 표를 붙인다.
@@ -206,8 +206,8 @@ model 값은 `agents/<name>.md`의 `model:`과 같아야 하며, Agent 호출 �
 | reviewer R2에도 REDO | 멈추고 사용자 결정(XL fail-closed). 산출물 상단 '레드팀 미통과' 표기, 미해결 리스크 절에 사유 |
 | 전략 옵션·재무 가정 갈림 | 전략실장 1회 → Codex 교차검증 → 리더 판정, 병기 |
 | Codex CLI 미설치·미로그인(종료코드 2) | 외부 교차검증 생략, 보고에 명시 |
-| 최종 게이트 재반려 | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '최종 게이트 미승인' 표기). S/M만 경고와 함께 통과, 사유를 미해결 리스크에 노출 |
-| V①/V② Fable 폴백(Opus 전환) | 판정 파일에 실사용 모델 기록, 리더가 가중치 낮춰 재검토 |
+| 품질 검증 재반려 | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '품질 검증 미승인' 표기). S/M만 경고와 함께 통과, 사유를 미해결 리스크에 노출 |
+| 정밀·최종 검증 Fable 폴백(Opus 전환) | 판정 파일에 실사용 모델 기록, 리더가 가중치 낮춰 재검토 |
 | 타임아웃(팀원 무응답) | SendMessage로 상태 확인 → 무응답 시 부분 산출물로 진행 |
 | pptx/xlsx 스킬 없음 | 마크다운으로 마치고 변환 미수행 보고 |
 

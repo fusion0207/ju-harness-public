@@ -36,7 +36,7 @@ echo "== orchestrator cross-refs =="
 for o in research-team webdev-pipeline audit-team datapipe-team campaign-team strategy-team design-team youtube-team cost-team ops-team lib-team; do
   grep -q "## 조직 내 위치" "skills/$o/SKILL.md" || { echo "$o: missing 조직 내 위치"; fail=1; }
   f="skills/$o/SKILL.md"; [ -f "$f" ] || { echo "$o: MISSING"; fail=1; continue; }
-  for sec in "Phase 0" "실행 모드" "실행 환경 판별" "최종 게이트" "에러 핸들링" "테스트 시나리오" "피드백"; do
+  for sec in "Phase 0" "실행 모드" "실행 환경 판별" "품질 검증" "에러 핸들링" "테스트 시나리오" "피드백"; do
     grep -q "$sec" "$f" || { echo "$o: missing section [$sec]"; fail=1; }
   done
   grep -q 'model: "\(fable\|opus\|sonnet\)"' "$f" || { echo "$o: no model in Agent calls"; fail=1; }

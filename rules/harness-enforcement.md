@@ -24,7 +24,7 @@ description: 주요 집행 훅(소환 예산·역할 파일 없는 소환 거부
 | `[watch] 같은 명령 N회 연속 실패` | 같은 Bash 명령이 같은 방식으로 3회 실패 → 경고, 5회 → 그 명령 거부(조회 명령 grep·cat·git diff 등은 제외) | 다시 돌리지 말고 원인(환경·데이터·테스트 자체)을 분석해 접근을 바꾸거나 정리해 반환 |
 | `[db-guard] 파괴적 DB 명령…` | Bash(psql·mysql·sqlite3·prisma·supabase·dropdb…)·SQL MCP 에서 DROP/TRUNCATE/WHERE 없는 DELETE·UPDATE/DROP COLUMN/migrate reset. 로컬은 ask, 원격·불명·운영은 deny | 우회하지 않는다(따옴표 바꾸기·파일로 돌려 실행 금지). WHERE 를 좁히거나 로컬에서 재현, 운영은 SQL 원문 + 영향 행 수 SELECT + 백업·롤백 계획을 사용자에게 보고해 직접 실행받는다 |
 | `[합동 검토] … 합동 검토 기록이 없습니다` | 가등급 L·XL(단일 팀 포함), 또는 open 에 `jr` 선언·`jr require` 한 임무를 합의 기록 없이 최종 보고(1회 차단 후 허용·`jr_bypass_after_block`). M 두 팀·민감 영역 제안(`[합동 검토 제안]`)은 막지 않고 원장에 '미실시' | 의견서 병렬(첫 줄 `[합동 검토 의견서]`) → `_workspace/00_joint_review.md` → `mission.sh jr <확정 등급> <주관> <협업,…>`. 후속 요청이면 `mission.sh jr skip "사유"`. 의견서 소환은 팀장 소환으로 세지 않는다(`skills/chief/references/joint-review.md`) |
-| `[gate-enforce n/2] … 판정이 없음/REQUEST_CHANGES/UNVERIFIED` | L/XL 임무를 게이트 없이 **최종 보고**(§6 형식: 배정·등급·편성표·검증)로 끝내려 함. 중간 질문·승인 요청 턴은 막지 않음 | ① V①→V②를 돌려 `_workspace/*gate_v2*.md`에 `판정: APPROVE` ② 불가하면 보고에 `판정: UNVERIFIED(사유)` + `mission.sh close UNVERIFIED "사유"`. **통과로 바꾸지 않는다** |
+| `[gate-enforce n/2] … 판정이 없음/REQUEST_CHANGES/UNVERIFIED` | L/XL 임무를 게이트 없이 **최종 보고**(§6 형식: 배정·등급·편성표·검증)로 끝내려 함. 중간 질문·승인 요청 턴은 막지 않음 | ① 정밀 검증→최종 검증을 돌려 `_workspace/*gate_final*.md`에 `판정: APPROVE` ② 불가하면 보고에 `판정: UNVERIFIED(사유)` + `mission.sh close UNVERIFIED "사유"`. **통과로 바꾸지 않는다** |
 
 2회 차단 뒤에는 훅이 허용하되 트레이스에 `gate_bypass_after_blocks`를 남긴다 — 그 보고는 반드시 `UNVERIFIED`다.
 
@@ -34,7 +34,7 @@ description: 주요 집행 훅(소환 예산·역할 파일 없는 소환 거부
 
 ## 편성표는 트레이스에서
 
-`python3 ~/ju-harness-public/scripts/harness-roster.py`(현재 디렉터리 최근 세션 · `--all`). agent_type·해석 model·model 명시 비율·소환/거부·소요·등록 여부. chief §6 편성표는 이 출력이고, 자기신고 편성표는 쓰지 않는다. 검증자 V①도 보고의 편성표가 이 출력과 다르면 `REQUEST_CHANGES`.
+`python3 ~/ju-harness-public/scripts/harness-roster.py`(현재 디렉터리 최근 세션 · `--all`). agent_type·해석 model·model 명시 비율·소환/거부·소요·등록 여부. chief §6 편성표는 이 출력이고, 자기신고 편성표는 쓰지 않는다. 정밀 검증자도 보고의 편성표가 이 출력과 다르면 `REQUEST_CHANGES`.
 
 ## 기준선
 

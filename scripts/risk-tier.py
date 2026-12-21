@@ -6,7 +6,7 @@
   기본: --repo . , 범위 없으면 마지막 커밋(HEAD~1..HEAD)과 작업 트리 변경을 합친다.
 
 판정: 파일마다 가장 높은 규칙을 고르고, 변경 전체의 등급 = 파일 중 최고 등급(한 파일이라도 T2 면 T2).
-  T2c  인증·권한·결제/정산·급여·개인정보·되돌릴 수 없는 마이그레이션 → 등급 XL, gate=v1 (Codex + V①, 회차 상한 2)
+  T2c  인증·권한·결제/정산·급여·개인정보·되돌릴 수 없는 마이그레이션 → 등급 XL, gate=detail (Codex + 정밀 검증, 회차 상한 2)
   T2   재고·생산·원가·비파괴 스키마·API 계약·핵심 액션        → 등급 L, gate=none (Codex + 수정 diff 재검증, 상한 2)
   T1   일반 기능 코드(화면·조회·표시 로직·컴포넌트)            → 등급 M (Codex 1회, H·M 있을 때만 수정 diff 재검증, 상한 2)
   T0   문구·스타일·레이아웃·문서·이미지·테스트만               → 등급 M/S (건별 Codex 없음, 배포 전 묶음 1회)
@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 ORDER = {"T0": 0, "T1": 1, "T2": 2, "T2c": 3}
-GRADE = {"T0": "M(또는 S)", "T1": "M", "T2": "L · gate=none", "T2c": "XL · gate=v1"}
+GRADE = {"T0": "M(또는 S)", "T1": "M", "T2": "L · gate=none", "T2c": "XL · gate=detail"}
 DEFAULT = {
     "T2c": ["**/auth*", "**/jwt*", "**/rbac*", "**/session*", "**/impersonat*", "**/permission*", "**/policy*", "**/rls*",
             "**/proxy.ts", "**/middleware.ts", "**/payment*", "**/settlement*", "**/payroll*", "**/salary*",
@@ -156,7 +156,7 @@ def main(argv):
     rows = [(f, *tier_of(f, rules, repo)) for f in files]
     rows = [(f, "T0", "문구·주석만 바뀜(diff 판정 — T0 제안)") if t == "T1" and os.path.basename(f) not in DEP_FILES and not f.lower().endswith(DOC_EXT) and (rng or staged) and text_only(repo, f, rng, staged) else (f, t, p) for f, t, p in rows]
     top = max((r[1] for r in rows), key=lambda t: ORDER[t], default="T0")
-    gate = {"T2c": "XL", "T2": "L", "T1": "M", "T0": "M"}[top] + {"T2c": " <팀> gate=v1", "T2": " <팀> gate=none"}.get(top, " <팀>")
+    gate = {"T2c": "XL", "T2": "L", "T1": "M", "T0": "M"}[top] + {"T2c": " <팀> gate=detail", "T2": " <팀> gate=none"}.get(top, " <팀>")
     mission = f"bash ~/ju-harness-public/scripts/mission.sh open <D> {gate}" + (" direct" if direct else "")
     if as_json:
         print(json.dumps({"tier": top, "grade": GRADE[top], "mission": mission, "files": [{"path": f, "tier": t, "rule": p} for f, t, p in rows]}, ensure_ascii=False))

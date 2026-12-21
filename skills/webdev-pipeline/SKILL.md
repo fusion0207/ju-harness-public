@@ -11,18 +11,18 @@ description: "풀스택 웹개발 오케스트레이터 — 화면 스펙(승인
 
 이 문서는 팀장 **에반**(`webdev-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/webdev-pipeline`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> webdev-pipeline direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/webdev-pipeline`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> webdev-pipeline direct` 로 연다(팀장 소환 요구 면제).
 
 ## 위험도별 검증 (T0·T1·T2·T2c)
 
-Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> --range <마지막 검증 지점>..HEAD` 로 위험도를 판정해 `00_staffing.md`·브리프에 적고(출력 마지막 줄의 `mission.sh open …` 그대로 — 직접 호출이면 `--direct` 를 붙여 돌려 `direct` 가 들어간 줄을 쓴다), 검증 강도·Codex 회차 상한·통과 기준(H0 M0, Low 백로그)·수정 diff 재검증·e2e 범위·검증 단위(배포 묶음)는 `~/ju-harness-public/rules/verification-tiers.md` 를 따른다. 아래 본문의 Codex·최종 게이트 문장과 다르면 그 규칙이 우선한다.
+Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> --range <마지막 검증 지점>..HEAD` 로 위험도를 판정해 `00_staffing.md`·브리프에 적고(출력 마지막 줄의 `mission.sh open …` 그대로 — 직접 호출이면 `--direct` 를 붙여 돌려 `direct` 가 들어간 줄을 쓴다), 검증 강도·Codex 회차 상한·통과 기준(H0 M0, Low 백로그)·수정 diff 재검증·e2e 범위·검증 단위(배포 묶음)는 `~/ju-harness-public/rules/verification-tiers.md` 를 따른다. 아래 본문의 Codex·품질 검증 문장과 다르면 그 규칙이 우선한다.
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션, `~/.claude/skills/chief`). 사용자가 이 스킬을 직접 호출하지 않았다면 chief가 요청을 받아 브리프(목적·산출물·범위·민감도·게이트 여부·이전 산출물)와 함께 이 팀을 배정한 것이다. 브리프가 있으면 Phase 1에서 그대로 쓴다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`). 팀원 model은 역할 파일 값(팀장급 opus · 크루 sonnet · 검증 fable), 소환 시점 고정, 크루 중첩 소환 금지, 검증자 읽기 전용, Fable 동시 상주 ≤3, effort 단계를 따른다.
-- **자문·최종 게이트 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"최종 게이트"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
+- **자문·품질 검증 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"품질 검증"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
 
 **참고 서가:** 장애 회고 `references/h100/25-incident-postmortem/`.
 
@@ -34,7 +34,7 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 | Phase 2 설계 | 서브 에이전트 (designer 1명) | `high` (승인 판단 시 `xhigh`) | 단독 산출물, 승인 게이트 앞 |
 | Phase 3 구현+QA | 에이전트 팀 (backend·frontend·qa) | `high` | 계약 합의·수정 요청·재검증이 실시간 왕복 |
 | Phase 4 릴리스 준비 | 서브 에이전트 (releaser 1명) | `high` | 객관 검증, 통신 불필요 |
-| Phase 4-1 최종 게이트(선택) | 서브 에이전트 (V① → V② 순차) | `xhigh` | chief 이중 게이트. 배포 전 코드·마이그레이션 변경 |
+| Phase 4-1 품질 검증(선택) | 서브 에이전트 (정밀 검증 → 최종 검증 순차) | `xhigh` | chief 이중 게이트. 배포 전 코드·마이그레이션 변경 |
 | Phase 5 정리·보고 | 오케스트레이터 단독 | `xhigh` | 최종 판단 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 단계별 차이는 역할 파일 `effort:` 로 난다(chief §5). 위 표의 effort 열은 참고값이다.
@@ -53,7 +53,7 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 - `SendMessage` 계약 합의·완료 알림·수정 요청은 `_workspace/02_contract.md`와 각 로그(또는 응답 내 "계약"·"QA 수정 요청" 절)에 적는 것으로 대체한다. QA 수정 요청은 같은 모델이 담당 역할로 전환해 반영하고 재검증한다.
 - 승인 게이트는 그대로다: 스펙을 제시하고 사용자의 승인 답변을 받은 뒤에만 구현 단계로 간다.
 - 저장소(파일 시스템)가 없으면 `_workspace/` 파일 대신 응답 본문에 같은 제목의 절을 두고, 코드는 파일별 코드 블록으로 낸다. 명령 검증(타입체크·빌드)은 "사용자가 실행할 명령"으로 안내한다.
-- 산출물(스펙·release 절) 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행`을 적는다. QA 교차검증·최종 게이트를 팀이 실행한 것처럼 보고하지 않는다(org-model §0 "흉내 내기 금지"와 같은 취지).
+- 산출물(스펙·release 절) 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행`을 적는다. QA 교차검증·품질 검증을 팀이 실행한 것처럼 보고하지 않는다(org-model §0 "흉내 내기 금지"와 같은 취지).
 
 ## 에이전트 구성
 
@@ -65,11 +65,11 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 | qa | webdev-qa | `opus` | 경계면 교차검증·명령·렌더 검증·수정 요청 | webdev-qa-integration | `_workspace/04_qa_report.md` |
 | releaser | webdev-releaser | `sonnet` | 완료 기준·리뷰 자료·배포 체크리스트 | webdev-release | `_workspace/05_releaser_checklist.md`, `review-packet.md`, `release.md` |
 | runner | webdev-runner | `sonnet` | 검증 명령 실행(tsc·lint·test·e2e·캡처) 후 요약만 반환 — 판정·수정 없음 | — | `_workspace/run_<회차>.md` |
-| (선택) V① / V② | chief-verifier-v1 / -v2 | `fable` | 최종 게이트: 전수 1차 / 최종 판정 | org-model §4.2 | `_workspace/06_gate_v1.md`, `06_gate_v2.md` |
+| (선택) 정밀·최종 검증 | chief-verifier-detail / -final | `fable` | 품질 검증: 전수 1차 / 최종 판정 | org-model §4.2 | `_workspace/06_gate_detail.md`, `06_gate_final.md` |
 | (선택) 전략실장 | chief-strategist (이름 없음) | `fable` (effort max) | 설계 승인 전 아키텍처 자문 1회 | org-model §5 | `_workspace/01_strategist_advice.md` |
 | (기본) 외부 용역자문 | Codex CLI (프로젝트 절차 또는 `call-codex.py`) | GPT (org-model §7) | 구현 완료 후 독립 2차 검토 | org-model §7 | `_workspace/05_codex_report.md` 또는 프로젝트 리포트 |
 
-model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상주는 실장 포함 최대 3(V①·V②). qa 는 opus 다.
+model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상주는 실장 포함 최대 3(정밀·최종 검증). qa 는 opus 다.
 
 ## 산출물 경로
 
@@ -147,19 +147,19 @@ model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상
 4. `ROOT/release.md`를 읽어 사용자에게 완료 기준 결과·"수정 확인: N개"·Codex 판정(통과/반려·수정 건수)·배포 체크리스트를 제시한다.
 5. **배포 승인 게이트**: 커밋·푸시·배포는 사용자가 요청·승인할 때만 진행한다.
 
-### Phase 4-1: 최종 게이트 (선택 — chief 이중 검증) — **실행 모드: 서브 에이전트 순차 (V① → V②)**
-**조건:** 사용자가 요청했거나, **배포 전 코드 변경에 마이그레이션·민감 영역(인증·결제/정산·재고 등 프로젝트가 정한 것)이 포함**될 때. 그 외는 생략하고 보고에 "최종 게이트 생략"을 적는다. 배포 승인 요청 **전**에 실행한다.
-1. qa 가 해산됐는지 확인한다(검증 중 산출물 고정 — Fable 동시 상주 ≤3: 실장 + V① + V②).
-2. `Agent(subagent_type: "chief-verifier-v1", model: "fable", prompt: "검증 대상: ROOT/spec.md, ROOT/_workspace/02_contract.md, 04_qa_report.md, release.md, 변경 파일 목록(03_*_log.md). 전수 1차 검증(스펙 대비 형식·완료 기준 충족·명백한 오류) 후 통과/반려 목록을 ROOT/_workspace/06_gate_v1.md에 작성. 수정 금지")` — 대상 경로만 준다.
-3. V① 통과분만 `Agent(subagent_type: "chief-verifier-v2", model: "fable", prompt: "검증 대상 동일(V① 통과 항목 목록 동봉, V① 판정 근거는 미동봉). 판단 품질 최종 게이트(설계 의도 부합·경계면·불변 원칙), 통과/반려를 06_gate_v2.md에 작성")`. V①·V②는 서로의 판정을 보지 못한다.
-4. 반려 → 담당(backend/frontend) 재호출(반려 항목만) → qa 재검증 → releaser 재실행 → V①부터 재검증 **1회**. 재반려는 "게이트 잔여 이슈"로 `release.md` 상단에 명시하고 사용자 판단에 넘긴다 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
-5. Codex 교차검증은 Phase 4-3에서 이미 실행됐다. V②와 Codex 판정이 갈리면 근거를 비교해 실장이 결정하고 보고에 병기한다(모델 간 크로스 검증).
-6. V①·V②는 완료 즉시 해산한다.
+### Phase 4-1: 품질 검증 (선택 — chief 이중 검증) — **실행 모드: 서브 에이전트 순차 (정밀 검증 → 최종 검증)**
+**조건:** 사용자가 요청했거나, **배포 전 코드 변경에 마이그레이션·민감 영역(인증·결제/정산·재고 등 프로젝트가 정한 것)이 포함**될 때. 그 외는 생략하고 보고에 "품질 검증 생략"을 적는다. 배포 승인 요청 **전**에 실행한다.
+1. qa 가 해산됐는지 확인한다(검증 중 산출물 고정 — Fable 동시 상주 ≤3: 실장 + 정밀 검증 + 최종 검증).
+2. `Agent(subagent_type: "chief-verifier-detail", model: "fable", prompt: "검증 대상: ROOT/spec.md, ROOT/_workspace/02_contract.md, 04_qa_report.md, release.md, 변경 파일 목록(03_*_log.md). 전수 1차 검증(스펙 대비 형식·완료 기준 충족·명백한 오류) 후 통과/반려 목록을 ROOT/_workspace/06_gate_detail.md에 작성. 수정 금지")` — 대상 경로만 준다.
+3. 정밀 검증 통과분만 `Agent(subagent_type: "chief-verifier-final", model: "fable", prompt: "검증 대상 동일(정밀 검증 통과 항목 목록 동봉, 정밀 검증 판정 근거는 미동봉). 판단 품질 품질 검증(설계 의도 부합·경계면·불변 원칙), 통과/반려를 06_gate_final.md에 작성")`. 정밀·최종 검증은 서로의 판정을 보지 못한다.
+4. 반려 → 담당(backend/frontend) 재호출(반려 항목만) → qa 재검증 → releaser 재실행 → 정밀 검증부터 재검증 **1회**. 재반려는 "게이트 잔여 이슈"로 `release.md` 상단에 명시하고 사용자 판단에 넘긴다 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
+5. Codex 교차검증은 Phase 4-3에서 이미 실행됐다. 최종 검증과 Codex 판정이 갈리면 근거를 비교해 실장이 결정하고 보고에 병기한다(모델 간 크로스 검증).
+6. 정밀·최종 검증은 완료 즉시 해산한다.
 
 ### Phase 5: 정리
 1. `_workspace/` 보존(감사 추적).
 2. 사용자에게 요약: 화면 수, 계약 수, 변경 파일 수, QA 통과/실패/미검증, 릴리스 상태, 다음 행동(승인·배포).
-   보고에 반드시 포함(chief 보고 항목): **편성표**(팀원·model·effort·구역), **검증 결과**(QA 루프 횟수 + 완료 기준 결과 + 최종 게이트 실행 여부·통과/반려/재검증 횟수, Fable 안전 분류기 폴백 발생 여부), **Codex 판정**(통과/반려, QA와 일치/불일치, 결함 수정 건수, 생략 시 사유), **자문 호출 건수**(전략실장 n회), 산출물 목록.
+   보고에 반드시 포함(chief 보고 항목): **편성표**(팀원·model·effort·구역), **검증 결과**(QA 루프 횟수 + 완료 기준 결과 + 품질 검증 실행 여부·통과/반려/재검증 횟수, Fable 안전 분류기 폴백 발생 여부), **Codex 판정**(통과/반려, QA와 일치/불일치, 결함 수정 건수, 생략 시 사유), **자문 호출 건수**(전략실장 n회), 산출물 목록.
 3. 피드백 요청: "결과에서 개선할 부분이 있나요? 팀 구성이나 워크플로우에서 바꾸고 싶은 점이 있나요?"
 
 ## 데이터 흐름
@@ -185,7 +185,7 @@ model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상
    [Codex 교차검증: 프로젝트 절차 or call-codex.py] → 05_codex_report → (확실한 결함) 담당 수정 → qa → releaser
                  │
                  ▼  (선택, 서브 순차 — qa 해산 후)
-   [V① chief-verifier-v1] → 06_gate_v1 → [V② -v2] → 06_gate_v2 → (반려) 담당 수정 → qa → releaser → V① 1회
+   [정밀 검증 chief-verifier-detail] → 06_gate_detail → [최종 검증 -final] → 06_gate_final → (반려) 담당 수정 → qa → releaser → 정밀 검증 1회
                  │
                  ▼
             ★배포 승인★ (사용자 절차)
@@ -193,7 +193,7 @@ model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상
 
 ## 결정적 오라클 · 수렴 판정 (`~/ju-harness-public/rules/oracles.md`)
 
-코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·V①)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
+코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·정밀 검증)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
 
 - **이 팀의 오라클 — 빌드·타입·테스트(기존) + 브라우저 E2E**: `npx tsc --noEmit && npm run lint && npm test  (프로젝트 규약 명령)`. 명령 실행은 runner 가 돌려 요약만 넘긴다(팀장 문맥에 로그·이미지를 쌓지 않음). 화면 변경이 있고 dev 서버가 있으면 qa 가 webapp-testing(Playwright) 단언을 돌려 `03_oracle_e2e.md` 를 남긴다(`webdev-qa-integration` §4). 실패 시: 실패 로그를 qa 에 넘기고 통과 전에는 릴리스 단계로 가지 않는다. "확인 불가"만 나오면 미실행으로 보고(통과 아님).
 - **수렴 판정**: 검증 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir <실행 디렉터리> add <검증자> <판정> [발견 ID …]` 로 기록하고 `check` 로 본다. `STALL`(잔여가 줄지 않음)이면 더 돌지 않고 사용자 에스컬레이션, `OSCILLATION`(같은 ID 두 라운드 연속)이면 전략실장 자문 1회 또는 사용자 결정. 보고의 '검증' 줄에 `show` 표를 붙인다.
@@ -215,8 +215,8 @@ model 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Fable 동시 상
 | 완료 기준 실패 | 담당 재호출 → qa → releaser 1회 재실행. 재실패는 원문과 함께 보고, 배포 체크리스트 미발행 |
 | 파괴적 마이그레이션 감지 | 실행 금지, backend가 대안 제시, 사용자 결정 |
 | 상충 판단(QA vs 구현자) | 삭제하지 않고 양쪽 근거를 리포트에 병기, 리더가 스펙 기준으로 결정 |
-| 최종 게이트 재반려(2회째) | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '최종 게이트 미승인' 표기). S/M만 게이트 잔여 이슈로 release.md 상단 명시, 배포 승인은 사용자 판단 |
-| V①/V② 소환 실패 또는 Fable 폴백(Opus로 전환 알림) | 1회 재소환. 재실패·폴백 시 "실사용 모델"을 보고에 적고 게이트 판정 가중치를 낮춰 실장이 재검토 |
+| 품질 검증 재반려(2회째) | 등급 L/XL이면 **멈추고 사용자 결정**(`~/ju-harness-public/rules/verification-verdicts.md` §4, 산출물 상단에 '품질 검증 미승인' 표기). S/M만 게이트 잔여 이슈로 release.md 상단 명시, 배포 승인은 사용자 판단 |
+| 정밀·최종 검증 소환 실패 또는 Fable 폴백(Opus로 전환 알림) | 1회 재소환. 재실패·폴백 시 "실사용 모델"을 보고에 적고 게이트 판정 가중치를 낮춰 실장이 재검토 |
 | 전략실장 자문 실패 | 자문 없이 스펙의 "결정 필요"로 사용자에게 넘김 |
 | Codex CLI 없음·미로그인(종료코드 2) | Codex 교차검증 생략, release.md·보고에 명시. 사용자에게 `codex login` 안내 |
 | Codex 리포트가 결함과 취향을 섞어 냄 | 확실한 결함만 수정, 나머지는 "결정 필요"로 release.md에 남김 |

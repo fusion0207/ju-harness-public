@@ -11,8 +11,8 @@
 5. Phase 3: 3명 병렬, copywriter가 메시지를 visual에 전달, visual이 배치 제약을 회신, 변형안 3개가 abtest로
 6. Phase 4: 라운드 1 — A2(근거 없는 "국내 최초") FIX, D2(헤드라인 22자 > 18자) FIX → 재제출 → 라운드 2 전항목 PASS → 종료
 7. Phase 5: `campaign.md` 생성, 리뷰 이력 2라운드 기록
-8. Phase 5-1: 식품 표시광고 항목이 7절에 남아 최종 게이트 실행 — V① 통과 → V② "최상급 표현 근거 첨부" 반려 1건 → copywriter 수정 → 재통합 → V①·V② 통과
-9. Phase 6: 편성표(researcher sonnet / 제작자 3명 opus / reviewer·V①·V② fable), 검증 결과(리뷰 2라운드, 게이트 반려 1→통과), 자문 0회 보고
+8. Phase 5-1: 식품 표시광고 항목이 7절에 남아 품질 검증 실행 — 정밀 검증 통과 → 최종 검증 "최상급 표현 근거 첨부" 반려 1건 → copywriter 수정 → 재통합 → 정밀·최종 검증 통과
+9. Phase 6: 편성표(researcher sonnet / 제작자 3명 opus / reviewer·정밀·최종 검증 fable), 검증 결과(리뷰 2라운드, 게이트 반려 1→통과), 자문 0회 보고
 10. 예상 결과: `docs/harness/campaign/tteokgalbi-spring-launch/campaign.md`
 
 ### 에러 흐름

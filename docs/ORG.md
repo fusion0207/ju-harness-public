@@ -97,8 +97,8 @@
 | `campaign-visual` | opus | - |  | campaign |
 | `chief-squad-leader` | opus | high |  | chief |
 | `chief-strategist` | fable | max |  | chief |
-| `chief-verifier-v1` | fable | xhigh |  | chief |
-| `chief-verifier-v2` | fable | xhigh |  | chief |
+| `chief-verifier-detail` | fable | xhigh |  | chief |
+| `chief-verifier-final` | fable | xhigh |  | chief |
 | `cost-analyst` | opus | - |  | cost |
 | `cost-lead` | opus | high |  | cost |
 | `cost-leak-auditor` | opus | - |  | cost |

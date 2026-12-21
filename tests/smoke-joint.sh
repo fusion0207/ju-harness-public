@@ -9,7 +9,7 @@ export JU_GATE_REQUIRE_ORACLE=0 JU_GATE_REQUIRE_LOOPSTATE=0 JU_REQUIRE_RETURN=0 
 unset CLAUDE_CODE_SESSION_ID JU_SESSION_ID JU_LEDGER JU_TRANSCRIPT_DIR JU_CODEX_USAGE
 T="$(mktemp -d)"; export JU_STATE_DIR="$T/state" JU_TRACE_DIR="$T/trace"
 export HOME="$T/home"; mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills/chief"
-for a in research-lead:opus strategy-lead:opus cost-lead:opus strategy-analyst:sonnet research-analyst:sonnet chief-strategist:fable chief-verifier-v1:fable chief-verifier-v2:fable; do
+for a in research-lead:opus strategy-lead:opus cost-lead:opus strategy-analyst:sonnet research-analyst:sonnet chief-strategist:fable chief-verifier-detail:fable chief-verifier-final:fable; do
   printf -- '---\nname: %s\nmodel: %s\n---\n' "${a%%:*}" "${a##*:}" > "$HOME/.claude/agents/${a%%:*}.md"
 done
 W="$T/work"; D="$W/docs/harness/chief/jr"; mkdir -p "$D/_workspace"
@@ -78,7 +78,7 @@ MS clear >/dev/null; MS open "$D" L research,strategy >/dev/null
 UT_P="$(python3 "$JU/libs/ju_persona.py" get user_title)"   # 호칭은 설정값
 O=$(MS jr XL research strategy); printf '%s' "$O" | grep -q "${UT_P}께 올려 승인" && ! printf '%s' "$O" | grep -q "계약 파일" && ok "XL 승인 안내 · 계약 파일 있으면 안내 없음" || ng "XL: $O"
 
-echo "== 4b. V① 반영: 합의 뒤 팀장 확인 · 팀 칸 경고 · lite 해제 · 거부 소환 제외 · 합의안 경로 =="
+echo "== 4b. 정밀 검증 반영: 합의 뒤 팀장 확인 · 팀 칸 경고 · lite 해제 · 거부 소환 제외 · 합의안 경로 =="
 S4="jr4-$$"; JW="$D/_workspace/00_joint_review.md"
 MS clear >/dev/null; MS open "$D" L research,strategy,cost >/dev/null; MS jr L research strategy >/dev/null
 [ "$(MJ 'd["teams"]')" = "['research', 'strategy']" ] && ok "jr 가 teams 를 [주관]+협업 으로 갱신" || ng "teams 갱신: $(MJ 'd["teams"]')"

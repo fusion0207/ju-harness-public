@@ -9,7 +9,7 @@
 3. Phase 1: 대상 저장소 `.harness/team-refs/ops-team.md` 로드. `00_scope.md`: 로그 = 9월 메신저 채널·전화 메모 export 142건(`01_data/`, 익명화 C-nn), 문서 = `docs/manual/store/*.md` 6개 + 화면 도움말 문자열, 답변 = 미응답 7건
 4. Phase 2: faq가 "주문 마감 시간 지나서 수정 안 됨" 유형 23건(16%)을 1위로 → support에 통보 → support가 표준 답변 + 내부 조치(마감 연장 권한자) 작성, docs에 통보 → docs가 매장 매뉴얼 3장에 마감 시간 설명이 없음을 확인, 갱신 diff 초안. docs가 "확정 vs 승인" 용어 혼용을 발견 → support에 통보(답변에서 구분)
 5. Phase 3: kb가 모순 1건(답변의 마감 시간 17:00 vs 설정 테이블 18:00 → 설정값 기준으로 통일, 03_kb_check 기록), 익명화 누락 0, FAQ 12항목, 갱신 초안 4절, 개선 티켓 후보 2(마감 안내 배너·용어 통일)
-6. Phase 3.5: `/humanize-scan` → E-2 종결 반복 → `/humanize` 변경률 18%, 조문·수치 보존 확인. 등급 M → 최종 게이트 미실행(조건 미충족) 명시
+6. Phase 3.5: `/humanize-scan` → E-2 종결 반복 → `/humanize` 변경률 18%, 조문·수치 보존 확인. 등급 M → 품질 검증 미실행(조건 미충족) 명시
 7. Phase 4: 요약·편성표·검증 보고. 승인 요청: 답변 7건 발송, docs_patch 4절 반영, 티켓 2건 → webdev-pipeline
 
 ### 에러 흐름
@@ -21,8 +21,8 @@
 
 ### 부분 재실행 (게이트 반려 포함)
 1. 사용자: "환불 안내 답변만 더 정확하게" — 등급 L(환불 조건 안내)
-2. Phase 0: 부분 수정 → support만 재호출(정책 문서 조문 인용 지시) → kb 재통합 → V①: 조문 번호 누락 1건 REQUEST_CHANGES → support 수정 → V① APPROVE → V② APPROVE
+2. Phase 0: 부분 수정 → support만 재호출(정책 문서 조문 인용 지시) → kb 재통합 → 정밀 검증: 조문 번호 누락 1건 REQUEST_CHANGES → support 수정 → 정밀 검증 APPROVE → 최종 검증 APPROVE
 
 ### 단독 모드(일반 채팅)
 1. 사용자가 문의 메시지 3개와 매뉴얼 한 절을 붙여 넣고 "답변이랑 매뉴얼 고칠 데 봐줘"
-2. Agent 도구 없음 → FAQ(간이 분류) → 답변 초안 → 문서 점검 → 통합 절 순으로 응답. 첫 줄 `단독 모드 — 팀 병렬·독립 검증·최종 게이트 미실행`, humanize 플러그인 없으면 "humanize 미실행"
+2. Agent 도구 없음 → FAQ(간이 분류) → 답변 초안 → 문서 점검 → 통합 절 순으로 응답. 첫 줄 `단독 모드 — 팀 병렬·독립 검증·품질 검증 미실행`, humanize 플러그인 없으면 "humanize 미실행"

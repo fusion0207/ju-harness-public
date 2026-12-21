@@ -10,7 +10,7 @@
 4. Phase 3: lead-build가 schema(`inv_stock_snapshot` 초안, 운영 컬럼 포함) → 계약 송신 → etl(원천 이동 합산, 배치 ID `snap-YYYYMMDD-n`). lead-quality가 계약 수신 → validation(`V-DOM-01` 스냅샷=원천 합산 함수 결과) → monitoring(`A-FRESH-01` 신선도 26h/30h).
 5. Phase 4: 교차 점검 통과, `design.md` 생성. 결정 필요: 파티셔닝 여부 → 전략실장 1회 자문(`04_advice.md`) 병기.
 6. Phase 4.5-A: `call-codex.py --file design.md` → Codex가 증분 워터마크 기준에 조건부(타임존 경계) → 7절 병기.
-7. Phase 4.5-B: DDL 포함 설계 → 조건 충족. V①(fable) 전수 통과 → V②(fable) 최종 통과.
+7. Phase 4.5-B: DDL 포함 설계 → 조건 충족. 정밀 검증(fable) 전수 통과 → 최종 검증(fable) 최종 통과.
 8. Phase 5: 편성표·검증 결과(게이트 통과, 폴백 없음)·Codex 판정(동의 3/조건부 1)·자문 1회를 포함해 보고 + 피드백 요청.
 9. 예상 결과: `design.md` + `_workspace/` 12개 파일(04_* 4개 포함).
 

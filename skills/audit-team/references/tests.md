@@ -10,7 +10,7 @@
 4. Phase 2: arch/sec/perf/style 병렬. sec가 `actions.ts:88` IDOR를 perf에 통보, perf가 같은 줄 전량 조회를 확인해 반영
 5. Phase 3: synth가 병합 → 같은 줄 두 항목을 교차로 연결, Critical 1·High 3·Medium 5·Low 7
 6. Phase 3.5-A: 프로젝트 자체 절차 존재 → `review-packet.sh` → `codex-review.sh`로 Codex 재검증 판정(Critical 1 동의, High 3 중 1 조건부) → synth 재호출로 조건부 항목 병기
-7. Phase 3.5-B: 보안 Critical 1건 → 조건 충족. synth 해산 확인 후 V①(fable) 전수 → 통과 15/16 → V②(fable) 최종 → 통과. 결정 필요 1건은 전략실장 1회 자문 → 병기
+7. Phase 3.5-B: 보안 Critical 1건 → 조건 충족. synth 해산 확인 후 정밀 검증(fable) 전수 → 통과 15/16 → 최종 검증(fable) 최종 → 통과. 결정 필요 1건은 전략실장 1회 자문 → 병기
 8. Phase 4: 편성표·검증 결과(게이트 통과, 폴백 없음)·Codex 판정(동의 3/조건부 1)·자문 1회를 포함해 요약 보고 + 피드백 요청. 예상 결과: `docs/harness/audit/ui-g2-shipping/audit-report.md`
 
 ### 에러 흐름

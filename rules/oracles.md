@@ -34,13 +34,13 @@ python3 ~/ju-harness-public/scripts/loop-state.py --dir D add <검증자> <APPRO
 python3 ~/ju-harness-public/scripts/loop-state.py --dir D check     # CONVERGING | DONE | STALL(exit 3) | OSCILLATION(exit 4)
 python3 ~/ju-harness-public/scripts/loop-state.py --dir D show      # 라운드 표 → 보고 §6 '검증' 줄에 붙인다
 ```
-- **STALL**(잔여가 줄지 않음) → 더 돌지 않고 사용자 에스컬레이션. 등급 L/XL 은 산출물 상단 "최종 게이트 미승인".
+- **STALL**(잔여가 줄지 않음) → 더 돌지 않고 사용자 에스컬레이션. 등급 L/XL 은 산출물 상단 "품질 검증 미승인".
 - **OSCILLATION**(같은 발견 ID 두 라운드 연속) → 진단이 틀린 것이다. 전략실장 자문 1회 또는 사용자 결정. 세 번째 수정 시도를 하지 않는다(`verification-verdicts.md` §4).
-- 발견 ID 는 검증자가 매긴 것(V①: `G1-nn`, 도메인: `PERF-nn`·`COST-nn` 등)을 그대로 쓴다. ID 없는 반려는 기록할 수 없으므로 검증자 보고에 ID 를 요구한다.
+- 발견 ID 는 검증자가 매긴 것(정밀 검증: `G1-nn`, 도메인: `PERF-nn`·`COST-nn` 등)을 그대로 쓴다. ID 없는 반려는 기록할 수 없으므로 검증자 보고에 ID 를 요구한다.
 
 ## 3. 재검증은 두 층
 
-반려 뒤 재검증 프롬프트에는 둘을 함께 넣는다: ① **반려 항목 정밀** — 지적이 반영됐는가, 재현 명령 결과 ② **변경 diff 전체의 가벼운 회귀** — 수정이 새 결함을 만들지 않았는가(`git diff <반려 전 리비전>..HEAD` 또는 변경 파일 목록). V① 은 둘 다 적고, 회귀에서 새 발견이 나오면 새 ID 로 기록한다(같은 ID 재등장과 구분). XL 은 2층을 Codex 로 돌릴 수 있다(`call-codex.py`, 마스킹 규칙 준수).
+반려 뒤 재검증 프롬프트에는 둘을 함께 넣는다: ① **반려 항목 정밀** — 지적이 반영됐는가, 재현 명령 결과 ② **변경 diff 전체의 가벼운 회귀** — 수정이 새 결함을 만들지 않았는가(`git diff <반려 전 리비전>..HEAD` 또는 변경 파일 목록). 정밀 검증은 둘 다 적고, 회귀에서 새 발견이 나오면 새 ID 로 기록한다(같은 ID 재등장과 구분). XL 은 2층을 Codex 로 돌릴 수 있다(`call-codex.py`, 마스킹 규칙 준수).
 
 ## 관련
 `task-grade-routing.md` 루프 정책 · `verification-verdicts.md` · `harness-enforcement.md` · chief SKILL.md §4·§10

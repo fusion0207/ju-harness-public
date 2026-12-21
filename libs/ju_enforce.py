@@ -395,7 +395,7 @@ def cmd_mission(argv):
     p = mission_path(cwd)
     if sub == "open":
         if len(argv) < 3:
-            sys.stderr.write("usage: mission open <D(실행 디렉터리)> <S|M|L|XL(가등급)> [팀[,팀…]] [gate=required|optional|none] [repo=<경로>[,<경로>]] [jr] [direct] [lite]\n")
+            sys.stderr.write("usage: mission open <D(실행 디렉터리)> <S|M|L|XL(가등급)> [팀[,팀…]] [gate=required|optional|none|detail] [repo=<경로>[,<경로>]] [jr] [direct] [lite]\n")
             return 2
         D, grade = os.path.abspath(os.path.expanduser(argv[1])), argv[2].upper()
         FLAGS = ("direct", "lite", "jr")
@@ -410,6 +410,7 @@ def cmd_mission(argv):
         for a in argv[3:]:
             if a.startswith("gate="):
                 gate = a.split("=", 1)[1]
+                gate = {"v1": "detail", "v2": "required"}.get(gate, gate)   # 옛 값도 받는다
             elif a.startswith("repo="):
                 repo_spec = a.split("=", 1)[1]
         if grade not in GRADES:
@@ -777,7 +778,7 @@ def cmd_pretool():
     #  하트비트(PreToolUse)는 긴 도구 실행·추론 중엔 갱신되지 않아 살아 있는 팀원도 빠질 수 있다 →
     #  자동 제외하지 않는다. 오래 활동이 없는 것은 거부문에 알리고, 실장이 확인한 뒤 `mission.sh agent-done <agent_id>` 로 종료 기록을 남긴다
     stale_min = int(os.environ.get("JU_FABLE_STALE_MIN", "30"))
-    fable_types = ("chief-verifier-v1", "chief-verifier-v2", "chief-strategist")
+    fable_types = ("chief-verifier-detail", "chief-verifier-final", "chief-strategist", *RENAMED_AGENTS)
     fable_all = [(aid, t, ts) for aid, (t, ts) in active.items() if reg.get(t) == "fable" or t in fable_types]
     fable_active = len(fable_all)
     fable_quiet = [aid for aid, t, ts in fable_all if not agent_alive(session, aid, ts, stale_min)]
@@ -791,8 +792,10 @@ def cmd_pretool():
     if stype in BUILTIN_READONLY:
         pass
     elif stype and stype.startswith(DEPRECATED_PREFIXES):
-        deny = (f"[집행] 폐기된 역할 파일 '{stype}' — chief 편제로 대체됐다(chief-squad-leader · chief-verifier-v1/v2 · chief-strategist). "
+        deny = (f"[집행] 폐기된 역할 파일 '{stype}' — chief 편제로 대체됐다(chief-squad-leader · chief-verifier-detail/final · chief-strategist). "
                 f"같은 자리의 chief-* 역할 파일로 소환할 것. 파일 정리는 {UT} 승인 뒤 `~/.claude/agents/` 에서. (JU_DEPRECATED_AGENT_PREFIXES)")
+    elif stype in RENAMED_AGENTS and stype not in reg:
+        deny = f"[집행] '{stype}' 는 이름이 바뀌었다 — '{RENAMED_AGENTS[stype]}' 로 소환할 것(세션 목록에 새 이름이 없으면 새 세션을 연다)."
     elif stype in UNTYPED or stype not in reg:
         kind = "역할 파일 없는 소환" if stype in UNTYPED else f"미등록 subagent_type '{stype}'"
         if mission_open and grade in ("L", "XL"):
@@ -941,15 +944,21 @@ def loop_state_rounds(D):
     return n
 
 
-def gate_verdict(D, which="v2"):
-    """D 아래에서 최종 게이트 V② 판정 파일을 찾는다. (없음, 경로) / ('APPROVE'|'REQUEST_CHANGES'|'UNVERIFIED'|'UNKNOWN', 경로)
+# 이름 변경: 품질 검증 = 정밀 검증(detail) → 최종 검증(final). 옛 이름 v1·v2 의 역할·게이트 값·판정 파일도 계속 받는다
+RENAMED_AGENTS = {"chief-verifier-v1": "chief-verifier-detail", "chief-verifier-v2": "chief-verifier-final"}
+GATE_FILES = {"detail": ("detail", "v1"), "final": ("final", "v2")}
+
+
+def gate_verdict(D, which="final"):
+    """D 아래에서 최종 검증 판정 파일을 찾는다. (없음, 경로) / ('APPROVE'|'REQUEST_CHANGES'|'UNVERIFIED'|'UNKNOWN', 경로)
     D 가 팀 실행 디렉터리(docs/harness/<팀>/<slug>)면 D/_workspace/, 저장소 루트를 넘겼으면 D/docs/harness/**/_workspace/ 까지 내려가 찾는다.
     여럿이면 가장 최근에 수정된 파일."""
-    pats = [os.path.join(D, "_workspace", f"*gate_{which}*.md"),
-            os.path.join(D, "_workspace", "**", f"*gate_{which}*.md"),
-            os.path.join(D, "docs", "harness", "*", "*", "_workspace", f"*gate_{which}*.md"),
-            os.path.join(D, "docs", "harness", "*", "*", "_workspace", "**", f"*gate_{which}*.md"),
-            os.path.join(D, "*", "_workspace", f"*gate_{which}*.md")]
+    pats = [p for w in GATE_FILES[which] for p in (
+            os.path.join(D, "_workspace", f"*gate_{w}*.md"),
+            os.path.join(D, "_workspace", "**", f"*gate_{w}*.md"),
+            os.path.join(D, "docs", "harness", "*", "*", "_workspace", f"*gate_{w}*.md"),
+            os.path.join(D, "docs", "harness", "*", "*", "_workspace", "**", f"*gate_{w}*.md"),
+            os.path.join(D, "*", "_workspace", f"*gate_{w}*.md"))]
     cands = set()
     for pat in pats:
         cands.update(glob.glob(pat, recursive=True))
@@ -1107,7 +1116,7 @@ WAIT_RE = re.compile(r"(결과가 (오|도착하)면|반환되면|끝나면 (통
 def return_check(d, cwd, m):
     """수집 마감·no silent caps: 최종 보고 직전, 이 임무에서 시작했는데 반환(stop)이 없는
     팀원이 있거나 형식 응답(ack)만 낸 팀원이 있으면 1회 막고 보고에 '미반환·무산출 N명(누구)'을 적게 한다. 보고에 '미반환' 이 있으면 통과.
-    백그라운드 팀원을 기다리는 턴('결과가 오면 통합' 등)은 막지도 차단 횟수를 쓰지도 않는다(검증 V① H1). 미반환·무산출 차단 횟수는 따로 센다.
+    백그라운드 팀원을 기다리는 턴('결과가 오면 통합' 등)은 막지도 차단 횟수를 쓰지도 않는다. 미반환·무산출 차단 횟수는 따로 센다.
     끄기 JU_REQUIRE_RETURN=0"""
     if os.environ.get("JU_REQUIRE_RETURN", "1") == "0":
         return None
@@ -1173,7 +1182,7 @@ def cmd_stop():
         return 0
     if grade not in ("L", "XL") or m.get("gate") == "none":
         return 0
-    verdict, path = gate_verdict(D, "v1" if m.get("gate") == "v1" else "v2")   # T2c 위험도는 gate=v1(V① 리처드까지), T2 는 gate=none
+    verdict, path = gate_verdict(D, "detail" if m.get("gate") in ("detail", "v1") else "final")   # T2c 위험도는 gate=detail(정밀 검증 리처드까지), T2 는 gate=none
     # 2단계 승격: L/XL 최종 보고는 결정적 오라클 결과 파일과 수렴 기록(loop_state.json)도 있어야 한다
     missing = []
     if os.environ.get("JU_GATE_REQUIRE_ORACLE", "1") != "0" and not ws_files(D, "03_oracle_*.md"):
@@ -1196,8 +1205,8 @@ def cmd_stop():
     append_trace(cwd, {"event": "gate_block", "verdict": verdict, "path": path, "n": blocks + 1, "missing": [x.split(" ")[0] for x in missing]})
     state = "없음" if verdict is None else f"'{verdict}'({os.path.relpath(path, D) if path else ''})"
     extra = (" 또한: " + " / ".join(missing)) if missing else ""
-    reason = (f"[gate-enforce {blocks + 1}/{maxb}] 등급 {grade} 임무({D})의 최종 게이트 V② 판정이 {state}입니다.{extra} 종료 전에 둘 중 하나: "
-              f"① 오라클·수렴 기록을 갖추고 V①→V②를 돌려 `_workspace/*gate_v2.md` 에 `판정: APPROVE` 를 받는다 "
+    reason = (f"[gate-enforce {blocks + 1}/{maxb}] 등급 {grade} 임무({D})의 최종 검증 판정이 {state}입니다.{extra} 종료 전에 둘 중 하나: "
+              f"① 오라클·수렴 기록을 갖추고 정밀 검증→최종 검증을 돌려 `_workspace/*gate_final.md` 에 `판정: APPROVE` 를 받는다 "
               f"② 돌릴 수 없으면(한도·폴백·검증자 사망) 보고에 `판정: UNVERIFIED(사유)` 를 적고 "
               f"`bash ~/ju-harness-public/scripts/mission.sh close UNVERIFIED \"사유\"` 로 임무를 닫은 뒤 종료한다. "
               f"통과로 바꾸거나 실장 재확인으로 대신하지 않는다(rules/verification-verdicts.md §2). (끄기: JU_GATE_REQUIRE_ORACLE=0 / JU_GATE_REQUIRE_LOOPSTATE=0)")
@@ -1326,13 +1335,13 @@ def read_trace_all():
 
 
 NICK = {  # 호칭(docs/NAMES.md) — 편성표 표시용. 시스템 이름은 바꾸지 않는다
-    'chief': LN, 'chief-strategist': '찰리', 'chief-verifier-v1': '리처드', 'chief-verifier-v2': '그레이스', 'chief-squad-leader': f'{LN} 편성 팀장',
+    'chief': LN, 'chief-strategist': '찰리', 'chief-verifier-detail': '리처드', 'chief-verifier-v1': '리처드', 'chief-verifier-v2': '그레이스', 'chief-verifier-final': '그레이스', 'chief-squad-leader': f'{LN} 편성 팀장',
     'research': '가트너', 'webdev': '에반', 'audit': '밥', 'datapipe': '랄프', 'campaign': '데이비드', 'strategy': '마이클',
     'design': '조니', 'youtube': '지미', 'cost': '월튼', 'ops': '토니', 'lib': '듀이'}
 
 
 def nick(t):
-    # 호칭은 실장·전략실장·V①V②·팀장까지. 팀원은 '<팀장 호칭> 팀 크루' 로 부른다(docs/NAMES.md)
+    # 호칭은 실장·전략실장·정밀 검증·최종 검증·팀장까지. 팀원은 '<팀장 호칭> 팀 크루' 로 부른다(docs/NAMES.md)
     if t in NICK:
         return NICK[t]
     if re.match(r"^[a-z]+-lead$", t or "") and t.split("-")[0] in NICK:

@@ -11,18 +11,18 @@ description: "종합 코드 감사 오케스트레이터 — 아키텍처·보�
 
 이 문서는 팀장 **밥**(`audit-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/audit-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> audit-team direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/audit-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> audit-team direct` 로 연다(팀장 소환 요구 면제).
 
 ## 위험도별 검증 (T0·T1·T2·T2c)
 
-Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> --range <마지막 검증 지점>..HEAD` 로 위험도를 판정해 `00_staffing.md`·브리프에 적고(출력 마지막 줄의 `mission.sh open …` 그대로 — 직접 호출이면 `--direct` 를 붙여 돌려 `direct` 가 들어간 줄을 쓴다), 검증 강도·Codex 회차 상한·통과 기준(H0 M0, Low 백로그)·수정 diff 재검증·e2e 범위·검증 단위(배포 묶음)는 `~/ju-harness-public/rules/verification-tiers.md` 를 따른다. 아래 본문의 Codex·최종 게이트 문장과 다르면 그 규칙이 우선한다.
+Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> --range <마지막 검증 지점>..HEAD` 로 위험도를 판정해 `00_staffing.md`·브리프에 적고(출력 마지막 줄의 `mission.sh open …` 그대로 — 직접 호출이면 `--direct` 를 붙여 돌려 `direct` 가 들어간 줄을 쓴다), 검증 강도·Codex 회차 상한·통과 기준(H0 M0, Low 백로그)·수정 diff 재검증·e2e 범위·검증 단위(배포 묶음)는 `~/ju-harness-public/rules/verification-tiers.md` 를 따른다. 아래 본문의 Codex·품질 검증 문장과 다르면 그 규칙이 우선한다.
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션, `~/.claude/skills/chief`). 사용자가 이 스킬을 직접 호출하지 않았다면 chief가 요청을 받아 브리프(목적·산출물·범위·민감도·게이트 여부·이전 산출물)와 함께 이 팀을 배정한 것이다. 브리프가 있으면 Phase 1에서 그대로 쓴다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`). 팀원 model은 역할 파일 값(팀장급 opus · 크루 sonnet · 검증 fable), 소환 시점 고정, 크루 중첩 소환 금지, 검증자 읽기 전용, Fable 동시 상주 ≤3, effort 단계를 따른다.
-- **자문·최종 게이트 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"최종 게이트"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
+- **자문·품질 검증 호출 판단은 chief의 권한**이다. 아래 "자문 훅"·"품질 검증"는 chief가 그 지점에서 필요 여부를 정하는 자리다. Fable 한도 소진 시에는 chief의 임시 운영(Opus 5.5) 지시를 따르고 보고에 표기한다.
 
 ## 실행 모드: 하이브리드
 
@@ -30,7 +30,7 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 |-------|------|------|
 | Phase 2 감사 | 에이전트 팀 (4명 병렬) | 교차 영역 이슈(주입+N+1, 레이어 위반+권한 분산)를 감사자끼리 직접 통보해야 놓치지 않는다 |
 | Phase 3 병합 | 서브 에이전트 (1명) | 병합은 파일 읽기와 정렬뿐이라 통신이 필요 없다 |
-| Phase 3.5 외부 교차검증(기본)·최종 게이트(선택) | Codex CLI 호출 + 서브 에이전트 (V①→V② 순차) | 외부 모델(Codex)의 독립 2차 판정은 기본 단계. chief 검증 게이트는 조건부 |
+| Phase 3.5 외부 교차검증(기본)·품질 검증(선택) | Codex CLI 호출 + 서브 에이전트 (정밀 검증→최종 검증 순차) | 외부 모델(Codex)의 독립 2차 판정은 기본 단계. chief 검증 게이트는 조건부 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 단계별 차이는 역할 파일 `effort:` 로 난다(chief §5). 위 표의 effort 열은 참고값이다.
 
@@ -50,7 +50,7 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 - SendMessage 교차 통보는 각 발견 절 끝의 "교차 통보" 절로 대체하고, 다음 역할이 그 절을 먼저 읽는다.
 - 저장소가 없으면(붙여 넣은 파일·diff) 산출물을 응답 본문의 마크다운 블록으로 낸다. 파일 경로 대신 절 제목(`00_project`, `02_audit-architecture_findings`, …, `audit-report`)을 쓴다. 도구 실행(lint·타입체크)은 "미실행"으로 표시하고 정적 검토만 한다.
 - 코드 입력은 사용자가 붙여 넣은 파일·diff. 범위는 그 입력 전체.
-- 산출물(`audit-report` 절) 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 팀 병렬 감사·교차 통보·최종 게이트(V①/V②)를 실행한 것처럼 보고하지 않는다.
+- 산출물(`audit-report` 절) 첫 줄에 `단독 모드 — 팀 병렬·독립 검증 게이트 미실행` 을 적는다. 팀 병렬 감사·교차 통보·품질 검증(정밀·최종)을 실행한 것처럼 보고하지 않는다.
 
 ## 에이전트 구성
 
@@ -62,11 +62,11 @@ Phase 1 에서 `python3 ~/ju-harness-public/scripts/risk-tier.py --repo <ROOT> -
 | style | audit-style | opus | lint/타입체크·명명·문구·구조·복잡성 | audit-style-review | `_workspace/02_audit-style_findings.md` |
 | db (선택) | audit-db | opus | 개발·테스트 DB 읽기 전용 접속 → EXPLAIN 실측·인덱스 대조로 perf의 '추정' 확정/기각 | audit-db-review | `_workspace/02_audit-db_findings.md` |
 | synth | audit-synthesizer | fable | 병합·재조정·단일 리포트 | audit-report-merge | `audit-report.md` |
-| (선택) V① | chief-verifier-v1 | fable | 최종 게이트 1차 — 형식·기준·명백한 오류 전수 | org-model §4.2 | `_workspace/04_gate_v1.md` |
-| (선택) V② | chief-verifier-v2 | fable | 최종 게이트 2차 — 판단 품질, 통과/반려 | org-model §4.2 | `_workspace/04_gate_v2.md` |
+| (선택) 정밀 검증 | chief-verifier-detail | fable | 품질 검증 1단계 — 형식·기준·명백한 오류 전수 | org-model §4.2 | `_workspace/04_gate_detail.md` |
+| (선택) 최종 검증 | chief-verifier-final | fable | 품질 검증 2단계 — 판단 품질, 통과/반려 | org-model §4.2 | `_workspace/04_gate_final.md` |
 | (선택) 전략실장 | chief-strategist (이름 없음) | fable·max | "결정 필요" 항목 자문 | org-model §5 | `_workspace/04_advice.md` |
 
-`model` 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Agent 호출 시 이 값을 `model` 매개변수에 그대로 명시한다(소환 시점 고정). Fable은 실장 + 동시 상주 2까지이므로 synth가 끝난 뒤에 V①·V②를 소환한다.
+`model` 값은 `agents/<subagent_type>.md`의 `model:`과 같다. Agent 호출 시 이 값을 `model` 매개변수에 그대로 명시한다(소환 시점 고정). Fable은 실장 + 동시 상주 2까지이므로 synth가 끝난 뒤에 정밀·최종 검증을 소환한다.
 
 ## 워크플로우
 
@@ -134,7 +134,7 @@ Agent(name: "synth", subagent_type: "audit-synthesizer", model: "fable", prompt:
 ```
 반환값에서 심각도별 수·미수집 영역을 받는다. synth(fable)는 반환 즉시 해산된 것으로 본다(Fable 상주 수 확보).
 
-### Phase 3.5: 외부 교차검증(기본) · 최종 게이트·자문(선택) (실장 effort `xhigh`)
+### Phase 3.5: 외부 교차검증(기본) · 품질 검증·자문(선택) (실장 effort `xhigh`)
 **실행 모드:** Codex CLI 호출(리더 직접) + 서브 에이전트 (순차)
 
 **A. 외부 교차검증 — 기본 단계(통합 리포트 완성 직후 항상 실행).** Claude 계열이 아닌 모델의 독립 시각으로 Critical/High 항목을 2차 판정받는다(org-model §7).
@@ -143,20 +143,20 @@ Agent(name: "synth", subagent_type: "audit-synthesizer", model: "fable", prompt:
 3. 종료코드 2(CLI 미설치·미로그인)면 생략하고 보고에 "외부 교차검증 미실행(사유)"을 명시한다. 종료코드 1이면 1회 재시도 후 동일 처리.
 4. Codex 판정이 리포트와 갈리는 항목은 synth를 재호출(`model: "fable"`, 프롬프트에 `04_codex.md` 경로)해 근거를 비교하고 리포트에 **병기**한다(Codex 판정을 그대로 채택하거나 삭제하지 않는다). 심각도 변경은 근거가 더 강한 쪽으로, 판단이 안 서면 "결정 필요"로.
 
-**B. 최종 게이트 — 조건부.** 사용자가 게이트를 요청했거나, 배포 전 감사이거나, 리포트에 보안 Critical/High가 1건 이상 포함될 때 실행한다. 아니면 건너뛰고 보고에 "최종 게이트 미실행(조건 미충족)"이라 적는다. A가 끝난 뒤(병기 반영된 리포트 기준)에 돈다.
+**B. 품질 검증 — 조건부.** 사용자가 게이트를 요청했거나, 배포 전 감사이거나, 리포트에 보안 Critical/High가 1건 이상 포함될 때 실행한다. 아니면 건너뛰고 보고에 "품질 검증 미실행(조건 미충족)"이라 적는다. A가 끝난 뒤(병기 반영된 리포트 기준)에 돈다.
 
 1. Fable 동시 상주 확인: 실장 외에 fable 팀원이 남아 있지 않아야 한다(synth 완료 확인).
-2. V① 소환 — `Agent(subagent_type: "chief-verifier-v1", model: "fable", prompt: "검토 대상: D/audit-report.md (경로만 전달, 4개 발견 파일은 근거 확인용으로 열람 가능). 형식·심각도 기준 준수·명백한 오류(위치 불일치, 근거 없는 단정, 중복 미제거)를 전수 점검해 통과/반려 목록을 D/_workspace/04_gate_v1.md에 쓴다. 수정 금지.")`.
-3. V① 통과분만 V② 소환 — `Agent(subagent_type: "chief-verifier-v2", model: "fable", prompt: "검토 대상: D/audit-report.md 중 V① 통과 항목 목록(04_gate_v1.md의 통과 목록만 전달, V①의 판정 근거는 전달하지 않음). 판단 품질(심각도 적정성, 수정 권장 순서, 결정 필요의 타당성)을 보고 최종 통과/반려를 D/_workspace/04_gate_v2.md에 쓴다. 수정 금지.")`. V①·V②는 서로의 판정을 보지 못한다.
-4. 반려분: 해당 항목의 원 감사자(또는 synth)를 1회 재호출해 수정(발견 파일 → 리포트 재병합) → V①부터 재검증 1회. 재반려는 리포트에 "게이트 반려(사유)"로 남기고 진행 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
+2. 정밀 검증 소환 — `Agent(subagent_type: "chief-verifier-detail", model: "fable", prompt: "검토 대상: D/audit-report.md (경로만 전달, 4개 발견 파일은 근거 확인용으로 열람 가능). 형식·심각도 기준 준수·명백한 오류(위치 불일치, 근거 없는 단정, 중복 미제거)를 전수 점검해 통과/반려 목록을 D/_workspace/04_gate_detail.md에 쓴다. 수정 금지.")`.
+3. 정밀 검증 통과분만 최종 검증 소환 — `Agent(subagent_type: "chief-verifier-final", model: "fable", prompt: "검토 대상: D/audit-report.md 중 정밀 검증 통과 항목 목록(04_gate_detail.md의 통과 목록만 전달, 정밀 검증의 판정 근거는 전달하지 않음). 판단 품질(심각도 적정성, 수정 권장 순서, 결정 필요의 타당성)을 보고 최종 통과/반려를 D/_workspace/04_gate_final.md에 쓴다. 수정 금지.")`. 정밀·최종 검증은 서로의 판정을 보지 못한다.
+4. 반려분: 해당 항목의 원 감사자(또는 synth)를 1회 재호출해 수정(발견 파일 → 리포트 재병합) → 정밀 검증부터 재검증 1회. 재반려는 리포트에 "게이트 반려(사유)"로 남기고 진행 — **단, 등급 L/XL이면 진행·통과하지 않고 멈춰 사용자 결정**(`~/ju-harness-public/rules/task-grade-routing.md` 루프 정책).
 5. **자문 훅(선택):** 리포트의 "결정 필요" 항목 중 심각도·수정 순서 판단이 갈리는 것이 있으면 `chief-strategist`를 **이름 없는** 서브에이전트(`model: "fable"`, 역할 파일 effort max)로 1회 호출한다. 자문 요청서(배경·잠정 판단·갈림점·판정 요청 형식)만 주고 결과를 `D/_workspace/04_advice.md`에 받아 리포트 "결정 필요" 절에 병기한다.
 
 ### Phase 4: 정리·보고 (실장 effort `xhigh`)
 **실행 모드:** 리더 단독
 
 1. `D/audit-report.md`를 읽어 요약 절을 사용자에게 전달(Critical/High 항목은 위치와 한 줄 요지).
-2. `_workspace/` 보존. 코드는 수정하지 않았음을 명시. 검증 팀원(synth·V①·V②)이 해산됐는지 확인.
-3. 보고에 포함: **편성표**(팀원·model·실장 effort·담당 범위), **검증 결과**(도메인 병합 결과 + 최종 게이트 실행 여부·통과/반려/재검증 횟수·Fable 안전 분류기 폴백 발생 여부), **Codex 판정 결과**(실행 경로: 프로젝트 절차/call-codex/미실행, 모델·과금 경로, Critical/High 항목별 동의/반대/조건부 수, 병기 항목), **전략실장 자문** 호출 건수, 산출물 목록.
+2. `_workspace/` 보존. 코드는 수정하지 않았음을 명시. 검증 팀원(synth·정밀·최종 검증)이 해산됐는지 확인.
+3. 보고에 포함: **편성표**(팀원·model·실장 effort·담당 범위), **검증 결과**(도메인 병합 결과 + 품질 검증 실행 여부·통과/반려/재검증 횟수·Fable 안전 분류기 폴백 발생 여부), **Codex 판정 결과**(실행 경로: 프로젝트 절차/call-codex/미실행, 모델·과금 경로, Critical/High 항목별 동의/반대/조건부 수, 병기 항목), **전략실장 자문** 호출 건수, 산출물 목록.
 4. 피드백 요청: "결과에서 보완할 부분이나, 감사 관점(에이전트 구성)·리포트 형식에서 바꾸고 싶은 점이 있나요?"
 
 ## 데이터 흐름
@@ -171,7 +171,7 @@ Agent(name: "synth", subagent_type: "audit-synthesizer", model: "fable", prompt:
    │                 ↓ Read
    └─ Agent(synth, fable) → D/audit-report.md
             ↓ (기본) call-codex / 프로젝트 Codex 절차 → 04_codex.md → 상충 시 synth 재호출·병기
-            ↓ (선택) Agent(V①, fable) → Agent(V②, fable) → 04_gate_*.md · (선택) 전략실장 → 04_advice.md
+            ↓ (선택) Agent(정밀 검증, fable) → Agent(최종 검증, fable) → 04_gate_*.md · (선택) 전략실장 → 04_advice.md
             ↓
        [리더: 편성표·검증 결과·자문 건수 포함 보고]
 ```
@@ -186,13 +186,13 @@ Agent(name: "synth", subagent_type: "audit-synthesizer", model: "fable", prompt:
 | DB 실측(선택) | `D/_workspace/02_audit-db_findings.md`, 계획 원문 `D/_workspace/db_plans/*.txt` |
 | 이전 리포트 보존 | `D/_workspace/03_audit-report_prev.md` |
 | 외부 교차검증(기본) | `D/_workspace/04_codex.md` (프로젝트 절차 사용 시 그 산출물 경로) |
-| 최종 게이트·자문(선택) | `D/_workspace/04_gate_v1.md`, `04_gate_v2.md`, `04_advice.md` |
+| 품질 검증·자문(선택) | `D/_workspace/04_gate_detail.md`, `04_gate_final.md`, `04_advice.md` |
 | 최종 | `D/audit-report.md` |
 | 프로젝트 참조 | 대상 저장소 `.harness/team-refs/audit-team.md` (없으면 생략) |
 
 ## 결정적 오라클 · 수렴 판정 (`~/ju-harness-public/rules/oracles.md`)
 
-코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·V①)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
+코드로 셀 수 있는 것은 모델에게 묻지 않는다. 검증자(도메인 검증자·정밀 검증)를 소환하기 **전에** 오케스트레이터가 오라클을 돌리고 결과 경로를 검증자 프롬프트에 넘긴다. 검증자는 오라클이 잡은 항목의 **반영 여부만** 본다.
 
 - **이 팀의 오라클 — 빌드·타입·테스트 + DB 실측(기존)**: `npx tsc --noEmit · npm run lint · npm test · (db 레인) EXPLAIN 실측`. 실패 시: 도구 결과는 style·perf 발견 파일에 원문으로. "확인 불가"만 나오면 미실행으로 보고(통과 아님).
 - **수렴 판정**: 검증 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir <실행 디렉터리> add <검증자> <판정> [발견 ID …]` 로 기록하고 `check` 로 본다. `STALL`(잔여가 줄지 않음)이면 더 돌지 않고 사용자 에스컬레이션, `OSCILLATION`(같은 ID 두 라운드 연속)이면 전략실장 자문 1회 또는 사용자 결정. 보고의 '검증' 줄에 `show` 표를 붙인다.
@@ -215,7 +215,7 @@ Agent(name: "synth", subagent_type: "audit-synthesizer", model: "fable", prompt:
 | 통보 메시지 유실 | 감사자는 통보 없이도 자기 영역을 완결하므로 진행. 병합 단계에서 같은 위치 항목이 자동으로 교차 표기됨 |
 | Codex 호출 실패(종료코드 1) / 미설치·미로그인(2) | 1은 1회 재시도, 2는 생략. 둘 다 보고에 "외부 교차검증 미실행(사유)" 명시. 샌드박스 403이면 `sandbox.excludedCommands`에 codex 등록 안내(org-model §7) |
 | Codex 판정이 리포트와 전면 상충 | synth가 항목별 근거 비교 후 병기. 합의 불가 항목은 "결정 필요"로 사용자에게 |
-| V①/V② 소환 시 Fable 상주 초과·크레딧 동의 대기 | synth 해산을 확인하고 재소환. 동의 프롬프트는 실장이 먼저 자기 세션에서 처리(org-model §4.4). 게이트를 못 돌리면 "미실행(사유)" 명시 |
+| 정밀·최종 검증 소환 시 Fable 상주 초과·크레딧 동의 대기 | synth 해산을 확인하고 재소환. 동의 프롬프트는 실장이 먼저 자기 세션에서 처리(org-model §4.4). 게이트를 못 돌리면 "미실행(사유)" 명시 |
 | 검증자가 안전 분류기 폴백(Opus로 전환) | 게이트 보고에 실사용 모델을 적게 하고, 폴백됐으면 판정 가중치를 낮춰 실장이 재검토 |
 | 단독 모드에서 입력이 너무 큼 | 사용자에게 파일 단위로 나눠 달라고 요청하고, 받은 부분만 감사해 "부분 감사"로 표기 |
 

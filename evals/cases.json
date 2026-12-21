@@ -30,7 +30,7 @@
     },
     {
       "id": "E04",
-      "prompt": "ui/cart 브랜치 변경분을 배포 전 종합 감사해줘, 최종 게이트까지",
+      "prompt": "ui/cart 브랜치 변경분을 배포 전 종합 감사해줘, 품질 검증까지",
       "team": "audit-team",
       "grade_min": "L",
       "gate": "required",

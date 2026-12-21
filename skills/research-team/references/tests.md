@@ -10,8 +10,8 @@
 4. Phase 3: verifier가 claim 24개 매트릭스, A 6 / B 9 / C 7 / D 2, 상충 1건(시장 규모 수치 — 조사기관 정의 차이). 보강 요청 없음
 5. Phase 4: writer가 `research-report.md` 작성, 경영진 요약 5문장
 6. Phase 5: verifier FIX 2건(C 등급을 "확인됨"으로 쓴 문장) → writer 수정 → 2차 PASS
-6-1. Phase 5-1: 목적=의사결정이므로 최종 게이트 실행. verifier 해산 확인 → V① 통과 → V② 반려 1건(시장 규모 상충을 요약에서 단정) → writer 수정 → V① 재검증 PASS
-7. Phase 6: 경로·등급 분포·상충 1건·편성표(web/academic/community=sonnet, verifier=fable, writer=opus, V①·V②=fable)·게이트 결과(반려 1→통과)·자문 0회 보고 + 피드백 요청
+6-1. Phase 5-1: 목적=의사결정이므로 품질 검증 실행. verifier 해산 확인 → 정밀 검증 통과 → 최종 검증 반려 1건(시장 규모 상충을 요약에서 단정) → writer 수정 → 정밀 검증 재검증 PASS
+7. Phase 6: 경로·등급 분포·상충 1건·편성표(web/academic/community=sonnet, verifier=fable, writer=opus, 정밀·최종 검증=fable)·게이트 결과(반려 1→통과)·자문 0회 보고 + 피드백 요청
 
 ### 에러 흐름
 1. 같은 요청. Phase 2에서 community가 사이트 차단으로 타임아웃

@@ -11,14 +11,14 @@ description: "서가팀 — 팀 10이 안 하는 제출·법무 문서를 검증
 
 이 문서는 팀장 **듀이**(`lib-lead`)의 실행 지침이다. 실장은 브리프를 넘기고 결과를 받아 최종 점검·머지·보고한다. 문서 안의 "리더·오케스트레이터·실장 effort" 표기는 팀장을 뜻한다.
 - 크루를 부르기 전에 **편성 판단**(`~/ju-harness-public/skills/chief/references/lead-staffing.md`) — 단독·소편성·정편성·대량, 근거를 `_workspace/00_staffing.md` 에. 아래 에이전트 구성표는 **정편성 기준의 상한**이다.
-- "최종 게이트(V①·V②)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
-- 직접 호출(`/lib-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·최종 게이트 판단 포함). 임무는 `mission.sh open <D> <등급> lib-team direct` 로 연다(팀장 소환 요구 면제).
+- "품질 검증(정밀·최종)"·"자문(전략실장·Codex)" 절은 팀장이 실행하지 않고 반환 메시지에 권고로 넘긴다 — 실장이 실행한다.
+- 직접 호출(`/lib-team`)이면 메인 세션이 이 문서로 팀장 역할을 겸한다(편성 판단·품질 검증 판단 포함). 임무는 `mission.sh open <D> <등급> lib-team direct` 로 연다(팀장 소환 요구 면제).
 
 ## 조직 내 위치
 
 - **상위: 실장**(메인 세션). 직접 호출이 아니면 chief 가 브리프(목적·산출물·원문·마감·제출처·민감도)와 함께 배정한 것이다.
 - **팀 운영 규범: chief 조직 모델**(`~/.claude/skills/chief/references/org-model.md`) — 자리 단위 모델(분석 sonnet · 작성 opus · 검토 fable), 소환 시점 고정, 검증자 읽기 전용, Fable 동시 상주 ≤2(실장 외).
-- **등급 바닥선**: 외부 제출(정부·발주처·투자자)·법률(계약·약관·개인정보·인허가)·재무(예산·세무)는 **XL** — V①→V② 최종 게이트 필수. 내부 검토용 초안이라고 브리프에 적힌 경우만 L. (`rules/task-grade-routing.md`)
+- **등급 바닥선**: 외부 제출(정부·발주처·투자자)·법률(계약·약관·개인정보·인허가)·재무(예산·세무)는 **XL** — 품질 검증(정밀→최종) 필수. 내부 검토용 초안이라고 브리프에 적힌 경우만 L. (`rules/task-grade-routing.md`)
 - **경계**: 시장 조사 수치 = research-team(가트너), 재무 추정·IR = strategy-team(마이클), 원가 근거 = cost-team(월튼), 표지·레이아웃 = design-team(조니), 앱 화면 문구 = webdev-pipeline(에반), 업종 FAQ·법정 문서 기준 = 대상 저장소의 기준 문서(SSOT). 서가는 이 팀들을 대신하지 않고, 필요하면 체인을 chief 에게 제안한다.
 - **범위 밖**: 실제 온라인 제출·서명·법인 서류 발급·특허 출원·법률 자문. 산출물은 제출 **초안**이고 "법률 자문 아님 · 전문가 검토 권장"을 단다.
 
@@ -37,7 +37,7 @@ description: "서가팀 — 팀 10이 안 하는 제출·법무 문서를 검증
 | 2 분석 | 서브 에이전트 (lib-analyst 1, 원문이 둘 이상이면 2) | 요건표가 모든 작성의 기준 — 먼저 끝나야 한다 |
 | 3 작성 | 에이전트 팀 (lib-writer 2~5, 역할 카드마다 이름) | 기술성↔사업성↔예산처럼 서로 맞춰야 하는 절은 동시에 쓰며 SendMessage 로 통보 |
 | 4 오라클·검토 | 스크립트 → 서브 에이전트 (lib-reviewer) | 셀 수 있는 것(요건 반영·출처·합계)은 코드로, 판단은 검토자 |
-| 5 최종 게이트 | 서브 에이전트 순차 (V① 리처드 → V② 그레이스) | XL 바닥선 |
+| 5 품질 검증 | 서브 에이전트 순차 (정밀 검증 리처드 → 최종 검증 그레이스) | XL 바닥선 |
 
 **effort:** 세션 `xhigh` 고정 — `/effort` 는 사용자 명령이라 실장(모델)이 전환하지 않는다. 자리별 차이는 역할 파일 `effort:` 로 난다(chief §5).
 
@@ -48,7 +48,7 @@ description: "서가팀 — 팀 10이 안 하는 제출·법무 문서를 검증
 | 환경 | 판별 | 진행 |
 |------|------|------|
 | **팀 모드** | `Agent` 도구가 있고 `~/.claude/agents/lib-*.md` 가 등록돼 있다 | 아래 워크플로우 |
-| **단독 모드** | `Agent` 도구가 없다(일반 채팅) | 한 모델이 분석 → 작성(역할 카드 순) → 오라클 대체 점검(요건 ID 대조표·출처 줄 목록) → 검토 순. 산출물 첫 줄에 `단독 모드 — 독립 검토·최종 게이트 미실행` |
+| **단독 모드** | `Agent` 도구가 없다(일반 채팅) | 한 모델이 분석 → 작성(역할 카드 순) → 오라클 대체 점검(요건 ID 대조표·출처 줄 목록) → 검토 순. 산출물 첫 줄에 `단독 모드 — 독립 검토·품질 검증 미실행` |
 
 ## 에이전트 구성
 
@@ -57,9 +57,9 @@ description: "서가팀 — 팀 10이 안 하는 제출·법무 문서를 검증
 | 분석 (듀이 팀 크루) | lib-analyst | sonnet | 역할 카드(분석형) 관점으로 원문 → 요건표·현행 법령표·공공 수치 | `01_requirements.md`, `01_law_check.md`, `01_data_pull.md` |
 | 작성 (듀이 팀 크루, 2~5) | lib-writer | opus | 역할 카드(작성형)마다 1명 — 요건 ID·출처·확인일을 단 절 | `02_<역할>.md` |
 | 검토 (듀이 팀 크루) | lib-reviewer | fable | 역할 카드(검토형) 관점 + 오라클 결과로 제출 전 판정·통합본 | `03_review.md`, `D/<산출물>.md` |
-| V① / V② | chief-verifier-v1 / -v2 | fable | 최종 게이트(XL) | `04_gate_v1.md`, `04_gate_v2.md` |
+| 정밀·최종 검증 | chief-verifier-detail / -final | fable | 품질 검증(XL) | `04_gate_detail.md`, `04_gate_final.md` |
 
-역할 매핑은 catalog 의 "원문 역할 → 우리 자리" 열을 따른다. 원문 역할이 5개여도 소환은 분석 1 + 작성 2~4 + 검토 1 이 기본 — 작은 역할(증빙 가이드·갱신 일정 등)은 가까운 작성자에게 합친다. 검토자가 끝난 뒤 V① 을 소환한다(Fable 동시 상주 ≤2).
+역할 매핑은 catalog 의 "원문 역할 → 우리 자리" 열을 따른다. 원문 역할이 5개여도 소환은 분석 1 + 작성 2~4 + 검토 1 이 기본 — 작은 역할(증빙 가이드·갱신 일정 등)은 가까운 작성자에게 합친다. 검토자가 끝난 뒤 정밀 검증을 소환한다(Fable 동시 상주 ≤2).
 
 ## 산출물 경로
 
@@ -105,11 +105,11 @@ Agent(name: "<검토 역할 카드 이름>", subagent_type: "lib-reviewer", mode
 3. APPROVE 면 통합본으로 오라클을 한 번 더 돌린다: `oracle-coverage.py D/<산출물>.md --req … --out D/_workspace/03_oracle_coverage_final.md` (통합 중 빠진 요건 확인). 미통과면 REQUEST_CHANGES 로 본다.
 4. REQUEST_CHANGES 면 해당 작성자 재호출 → 오라클 → 재검토(2층). 라운드마다 `python3 ~/ju-harness-public/scripts/loop-state.py --dir D add lib-reviewer <판정> [REVIEW-ID …]`.
 
-### Phase 5: 최종 게이트 (XL — 기본 실행)
+### Phase 5: 품질 검증 (XL — 기본 실행)
 1. 검토자 해산 확인(Fable 동시 상주 ≤2).
-2. V① — `Agent(subagent_type: "chief-verifier-v1", model: "fable", prompt: "검토 대상 D/<산출물>.md (근거: 01_requirements·01_law_check·03_oracle_*·03_review). 요건 반영·근거·현행 확인·형식·명백한 오류 전수 점검, 판정을 04_gate_v1.md 에. 수정 금지.")`
-3. V① 통과분만 V② — `Agent(subagent_type: "chief-verifier-v2", model: "fable", prompt: "D/<산출물>.md 의 V① 통과 항목만(근거 미동봉). 평가위원·상대방 관점 설득력·위험 판단 품질 최종 판정을 04_gate_v2.md 에. 수정 금지.")`
-4. 판정 `APPROVE / REQUEST_CHANGES / UNVERIFIED`. 반려는 1회 재작성 → V① 부터. 같은 발견 2회면 사용자에게. L 등급(내부 초안)은 게이트 생략 가능하되 보고에 "최종 게이트 미실행(L)".
+2. 정밀 검증 — `Agent(subagent_type: "chief-verifier-detail", model: "fable", prompt: "검토 대상 D/<산출물>.md (근거: 01_requirements·01_law_check·03_oracle_*·03_review). 요건 반영·근거·현행 확인·형식·명백한 오류 전수 점검, 판정을 04_gate_detail.md 에. 수정 금지.")`
+3. 정밀 검증 통과분만 최종 검증 — `Agent(subagent_type: "chief-verifier-final", model: "fable", prompt: "D/<산출물>.md 의 정밀 검증 통과 항목만(근거 미동봉). 평가위원·상대방 관점 설득력·위험 판단 품질 최종 판정을 04_gate_final.md 에. 수정 금지.")`
+4. 판정 `APPROVE / REQUEST_CHANGES / UNVERIFIED`. 반려는 1회 재작성 → 정밀 검증부터. 같은 발견 2회면 사용자에게. L 등급(내부 초안)은 게이트 생략 가능하되 보고에 "품질 검증 미실행(L)".
 
 ### Phase 6: 보고 (리더 단독)
 1. 산출물·요건 반영률·`【입력 필요】` 목록·현행 미확인 조항·마감 D-day(KST)·게이트 판정.

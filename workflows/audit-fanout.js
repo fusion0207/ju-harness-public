@@ -4,7 +4,7 @@
 //   저장 위치: ~/ju-harness-public/workflows/ (원천) → bash ~/ju-harness-public/scripts/harness-link-workflows.sh 로 ~/.claude/workflows/ 에 링크
 //   요구: Claude Code v2.1.248+ (/workflow-authoring), Dynamic workflows 켜짐(/config). 첫 실행은 사용자 승인.
 // 규약: 스크립트는 파일을 만들지 못한다 — 결과 파일은 에이전트가 쓴다. Date.now()/Math.random() 금지(재개 시 같은 호출 반복). meta 는 리터럴만.
-// 역할 파일: agentType 에 ju-harness-public 역할 파일(audit-security·audit-synthesizer·chief-verifier-v1)을 지정해 모델 고정·읽기 전용을 유지한다.
+// 역할 파일: agentType 에 ju-harness-public 역할 파일(audit-security·audit-synthesizer·chief-verifier-detail)을 지정해 모델 고정·읽기 전용을 유지한다.
 //   (agentType 옵션이 이 버전의 런타임에서 지원되지 않으면 /workflow-authoring 참조 문서를 보고 옵션 이름을 맞춘다 — 그때까지 결과 보고에 "역할 파일 미적용" 표기)
 
 export const meta = {
@@ -84,7 +84,7 @@ const verdicts = (await pipeline(chunks, (chunk, idx) =>
     `결과: confirmed(코드로 재현·확인) / refuted(반박 근거 코드 인용) / unverified(파일 접근 불가·판단 불가 — 통과가 아니다). 읽기 전용.\n\n${JSON.stringify(chunk)}`,
     {
       label: `verify-${idx + 1}`,
-      agentType: 'chief-verifier-v1',
+      agentType: 'chief-verifier-detail',
       schema: { type: 'object', required: ['results'], properties: { results: { type: 'array', items: { type: 'object', required: ['id', 'verdict'], properties: { id: { type: 'string' }, verdict: { type: 'string' }, note: { type: 'string' } } } } } },
     },
   ),

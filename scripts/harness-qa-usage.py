@@ -141,8 +141,8 @@ def codex(days):
 
 
 # ⑥ 커밋 비중 — 기준선과 같은 정의. 넓은 기준 = 제목에 검증 단어 또는 기록 파일만 바꾼 커밋, 좁은 기준 = Codex·리뷰·지적·재검증 류만
-WIDE = re.compile(r"codex|V①|V②|리처드|그레이스|검증|리뷰|review|지적|판정|패킷|리포트|low-backlog|Low |H\d ?M\d|재검증", re.I)
-STRICT = re.compile(r"codex|V①|V②|리뷰|review|지적|재검증|패킷|리포트|판정", re.I)
+WIDE = re.compile(r"codex|리처드|그레이스|검증|리뷰|review|지적|판정|패킷|리포트|low-backlog|Low |H\d ?M\d|재검증", re.I)
+STRICT = re.compile(r"codex|정밀 검증|최종 검증|리뷰|review|지적|재검증|패킷|리포트|판정", re.I)
 REC = re.compile(r"^(docs/review/|docs/knowledge/review-log\.md|docs/knowledge/low-backlog\.md|\.review/)")
 
 

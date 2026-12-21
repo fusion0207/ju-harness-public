@@ -14,8 +14,8 @@ W="$T/work"; mkdir -p "$W/docs/harness/cost/smoke/_workspace" "$T/agents"
 # 가짜 역할 파일(등록 판별용): 실제 ~/.claude/agents 를 쓰지 않도록 HOME 을 바꾼다
 export HOME="$T/home"; mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills/chief"
 printf -- '---\nname: cost-analyst\nmodel: opus\n---\n' > "$HOME/.claude/agents/cost-analyst.md"
-printf -- '---\nname: chief-verifier-v1\nmodel: fable\neffort: xhigh\n---\n' > "$HOME/.claude/agents/chief-verifier-v1.md"
-printf -- '---\nname: chief-verifier-v2\nmodel: fable\neffort: xhigh\n---\n' > "$HOME/.claude/agents/chief-verifier-v2.md"
+printf -- '---\nname: chief-verifier-detail\nmodel: fable\neffort: xhigh\n---\n' > "$HOME/.claude/agents/chief-verifier-detail.md"
+printf -- '---\nname: chief-verifier-final\nmodel: fable\neffort: xhigh\n---\n' > "$HOME/.claude/agents/chief-verifier-final.md"
 pass=0; fail=0
 ok(){ echo "  [OK] $1"; pass=$((pass+1)); }
 ng(){ echo "  [NG] $1"; fail=$((fail+1)); }
@@ -41,21 +41,21 @@ R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"sub
 
 echo "== 3. Fable 동시 상주 ≤2: start 2개 후 3번째 fable 소환 거부 =="
 for i in 1 2; do printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"a%s","agent_type":"chief-verifier-v%s"}' "$SID" "$W" "$i" "$i" | H mission-trace.sh; done
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = deny ] && ok "fable 동시 상주 초과 거부" || ng "동시 상주: $R"
-printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"a1","agent_type":"chief-verifier-v1","last_assistant_message":"판정: APPROVE"}' "$SID" "$W" | H mission-trace.sh
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
+printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"a1","agent_type":"chief-verifier-detail","last_assistant_message":"판정: APPROVE"}' "$SID" "$W" | H mission-trace.sh
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = allow ] && ok "하나 종료 후 fable 소환 허용" || ng "종료 후: $R"
 
-printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"a3","agent_type":"chief-verifier-v1"}' "$SID" "$W" | H mission-trace.sh>/dev/null
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
+printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"a3","agent_type":"chief-verifier-detail"}' "$SID" "$W" | H mission-trace.sh>/dev/null
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = deny ] && ok "다시 2개 상주 → 거부" || ng "재상주: $R"
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | JU_FABLE_STALE_MIN=0 H agent-budget.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | JU_FABLE_STALE_MIN=0 H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = deny ] && printf '%s' "$R" | grep -q "agent-done" && ok "활동 없는 fable 도 자동 제외 안 함 — 거부문에 agent-done 안내(Codex 회차2 재검증 M6)" || ng "stale fable: $R"
 CLAUDE_CODE_SESSION_ID="$SID" bash "$JU/scripts/mission.sh" agent-done a3 "한도로 끊김 확인" >/dev/null
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = allow ] && ok "agent-done 로 종료 기록 뒤 fable 소환 허용" || ng "agent-done: $R"
-printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"a3","agent_type":"chief-verifier-v1"}' "$SID" "$W" | H mission-trace.sh>/dev/null
+printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"a3","agent_type":"chief-verifier-detail"}' "$SID" "$W" | H mission-trace.sh>/dev/null
 
 echo "== 4. 예산: JU_BUDGET_AGENTS=3 → 4번째 소환 거부 =="
 R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"cost-analyst","model":"opus","prompt":"x"}}' "$SID" "$W" | JU_BUDGET_AGENTS=3 H agent-budget.sh)
@@ -73,33 +73,33 @@ echo "== 5b. Stop: 중간 턴(질문·승인 요청)은 막지 않고, 최종 �
 bash "$JU/scripts/mission.sh" reset >/dev/null
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"Codex 판정이 리포트와 갈립니다. 배포 보류로 갈까요, 수정 후 재검토로 갈까요?"}' "$SID" "$W" | H gate-enforce.sh)
 [ -z "$R" ] && grep -q gate_skip_midturn "$JU_TRACE_DIR"/*.jsonl && ok "중간 질문 턴 통과" || ng "midturn: $R"
-R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"## 종합 보고\\n- 배정: audit-team\\n- 등급: XL\\n- 편성표: …\\n- 검증: V①V② 미실행\\n- 산출물 경로: docs/…"}' "$SID" "$W" | H gate-enforce.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"## 종합 보고\\n- 배정: audit-team\\n- 등급: XL\\n- 편성표: …\\n- 검증: 정밀·최종 검증 미실행\\n- 산출물 경로: docs/…"}' "$SID" "$W" | H gate-enforce.sh)
 [ "$(printf '%s' "$R" | J 'd["decision"]')" = block ] && ok "최종 보고 턴 차단" || ng "final: $R"
 bash "$JU/scripts/mission.sh" reset >/dev/null && ok "mission reset"
 
 echo "== 6. Stop: 게이트 파일에 판정: APPROVE → 허용 / REQUEST_CHANGES → 차단 =="
 bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/cost/smoke" L cost-team >/dev/null
-printf '# V②\n판정: REQUEST_CHANGES\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_v2.md"
+printf '# 최종 검증\n판정: REQUEST_CHANGES\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_final.md"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop"}' "$SID" "$W" | H gate-enforce.sh)
 [ "$(printf '%s' "$R" | J 'd["decision"]')" = block ] && printf '%s' "$R" | grep -q REQUEST_CHANGES && ok "REQUEST_CHANGES 차단" || ng "RC: $R"
-printf '# V②\n실사용 모델: fable xhigh\n판정: APPROVE · rev abc123\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_v2.md"
+printf '# 최종 검증\n실사용 모델: fable xhigh\n판정: APPROVE · rev abc123\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_final.md"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop"}' "$SID" "$W" | H gate-enforce.sh)
 [ -z "$R" ] && ok "APPROVE 허용" || ng "APPROVE: $R"
 
 echo "== 6b. D=저장소 루트 + 게이트 파일이 docs/harness/<팀>/<slug>/_workspace 에 있을 때 → 찾아서 허용 =="
 bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W" XL audit-team >/dev/null
-mkdir -p "$W/docs/harness/audit/ui-x/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/audit/ui-x/_workspace/04_gate_v2.md"
+mkdir -p "$W/docs/harness/audit/ui-x/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/audit/ui-x/_workspace/04_gate_final.md"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop"}' "$SID" "$W" | H gate-enforce.sh)
 [ -z "$R" ] && ok "저장소 루트 D 에서도 중첩 게이트 파일 인식" || ng "nested: $R"
-printf '판정: REQUEST_CHANGES\n' > "$W/docs/harness/audit/ui-x/_workspace/04_gate_v2.md"
+printf '판정: REQUEST_CHANGES\n' > "$W/docs/harness/audit/ui-x/_workspace/04_gate_final.md"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop"}' "$SID" "$W" | H gate-enforce.sh)
 [ "$(printf '%s' "$R" | J 'd["decision"]')" = block ] && ok "중첩 게이트 REQUEST_CHANGES 차단" || ng "nested RC: $R"
 bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/cost/smoke" L cost-team >/dev/null
-printf '# V②\n판정: APPROVE\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_v2.md"
+printf '# 최종 검증\n판정: APPROVE\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_final.md"
 
 echo "== 7. close: L/XL 비승인은 사유 필수, UNVERIFIED+사유 OK → Stop 허용 =="
 bash "$JU/scripts/mission.sh" close UNVERIFIED >/dev/null 2>&1 && ng "사유 없는 UNVERIFIED close 가 통과함" || ok "사유 없는 close 거절"
-bash "$JU/scripts/mission.sh" close UNVERIFIED "V② 폴백(Opus) — 재검증 불가" >/dev/null && ok "UNVERIFIED+사유 close" || ng "close"
+bash "$JU/scripts/mission.sh" close UNVERIFIED "최종 검증 폴백(Opus) — 재검증 불가" >/dev/null && ok "UNVERIFIED+사유 close" || ng "close"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop"}' "$SID" "$W" | H gate-enforce.sh)
 [ -z "$R" ] && ok "closed 임무 → Stop 허용" || ng "closed stop: $R"
 
@@ -122,11 +122,11 @@ R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"sub
 R=$(printf 'not json' | H agent-budget.sh); ok "깨진 입력도 세션을 막지 않음(출력: '${R:0:30}')"
 
 echo "== 10. 승격: 폐기 역할 파일 거부 / L·XL 종료에 오라클·loop_state 요구 =="
-printf -- '---\nname: legacy-agent-verifier-v1\nmodel: fable\n---\n' > "$HOME/.claude/agents/legacy-agent-verifier-v1.md"
-R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"legacy-agent-verifier-v1","model":"fable","prompt":"x"}}' "$SID" "$W" | JU_ENFORCE_DISABLED= H agent-budget.sh)
+printf -- '---\nname: legacy-agent-verifier-detail\nmodel: fable\n---\n' > "$HOME/.claude/agents/legacy-agent-verifier-detail.md"
+R=$(printf '{"session_id":"%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"legacy-agent-verifier-detail","model":"fable","prompt":"x"}}' "$SID" "$W" | JU_ENFORCE_DISABLED= H agent-budget.sh)
 [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = deny ] && printf '%s' "$R" | grep -q "폐기된 역할 파일" && ok "legacy-agent-* 소환 거부(등록돼 있어도)" || ng "폐기 거부: $R"
 bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/cost/smoke" L cost-team >/dev/null
-printf '# V②\n판정: APPROVE\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_v2.md"
+printf '# 최종 검증\n판정: APPROVE\n' > "$W/docs/harness/cost/smoke/_workspace/04_gate_final.md"
 rm -f "$W/docs/harness/cost/smoke/_workspace/03_oracle_"*.md "$W/docs/harness/cost/smoke/_workspace/loop_state.json"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"- 배정: cost-team\\n- 등급: L\\n- 검증: APPROVE"}' "$SID" "$W" | JU_GATE_REQUIRE_ORACLE=1 JU_GATE_REQUIRE_LOOPSTATE=1 H gate-enforce.sh)
 [ "$(printf '%s' "$R" | J 'd["decision"]')" = block ] && printf '%s' "$R" | grep -q "03_oracle_" && printf '%s' "$R" | grep -q "loop_state" && ok "APPROVE 여도 오라클·loop_state 없으면 차단(둘 다 사유에)" || ng "승격 차단: $R"
@@ -159,7 +159,7 @@ R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","age
 printf '%s' "$R" | grep -q "데이비드 팀 크루(campaign-copywriter) 작업 시작" && ok "SubagentStart → ▶ 호칭 표시" || ng "progress start: $R"
 R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"p1","agent_type":"campaign-copywriter"}' "$SID" "$W" | H mission-trace.sh)
 printf '%s' "$R" | grep -q "✓ 데이비드 팀 크루(campaign-copywriter) 완료" && ok "SubagentStop → ✓ 완료 표시" || ng "progress stop: $R"
-R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"p2","agent_type":"chief-verifier-v1"}' "$SID" "$W" | JU_PROGRESS_MSG=0 H mission-trace.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStart","agent_id":"p2","agent_type":"chief-verifier-detail"}' "$SID" "$W" | JU_PROGRESS_MSG=0 H mission-trace.sh)
 [ -z "$R" ] && ok "JU_PROGRESS_MSG=0 무표시" || ng "progress off: $R"
 
 echo "== 13. 팀장 계층 (lead-enforce) =="
@@ -252,17 +252,28 @@ WP '{"session_id":"w3","tool_name":"Bash","tool_input":{"command":"npm test"},"t
 grep -q '"fails": {}' "$JU_WATCH_DIR/w3.json" && ok "성공(0 failed)이면 연속 기록 초기화" || ng "watch reset: $(cat "$JU_WATCH_DIR/w3.json")"
 R=$(printf '%s' '{"session_id":"w4","agent_id":"x","agent_type":"campaign-copywriter","tool_name":"Bash","tool_input":{"command":"ls"}}' | JU_WATCH_DISABLED=1 bash "$JU/hooks/watch.sh" pre); [ -z "$R" ] && ok "JU_WATCH_DISABLED=1 무동작" || ng "watch off"
 
-echo "== 15. 위험도별 검증 (gate=v1 · risk-tier) =="
+echo "== 15. 위험도별 검증 (gate=detail · risk-tier) =="
 export JU_REQUIRE_LEAD=0
-bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/webdev/t2" L webdev-pipeline gate=v1 >/dev/null
-mkdir -p "$W/docs/harness/webdev/t2/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/webdev/t2/_workspace/04_gate_v1.md"
+bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/webdev/t2" L webdev-pipeline gate=detail >/dev/null
+mkdir -p "$W/docs/harness/webdev/t2/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/webdev/t2/_workspace/04_gate_detail.md"
 R=$(printf '{"session_id":"t2-%s","cwd":"%s","hook_event_name":"Stop"}' "$$" "$W" | H gate-enforce.sh)
-[ -z "$R" ] && ok "gate=v1: V① APPROVE 로 L 종료 허용" || ng "gate v1: $R"
+[ -z "$R" ] && ok "gate=detail: 정밀 검증 APPROVE 로 L 종료 허용" || ng "gate detail: $R"
 bash "$JU/scripts/mission.sh" clear >/dev/null; bash "$JU/scripts/mission.sh" open "$W/docs/harness/webdev/t2b" L webdev-pipeline >/dev/null
-mkdir -p "$W/docs/harness/webdev/t2b/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/webdev/t2b/_workspace/04_gate_v1.md"
+mkdir -p "$W/docs/harness/webdev/t2b/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/webdev/t2b/_workspace/04_gate_detail.md"
 R=$(printf '{"session_id":"t2b-%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"- 배정: webdev\\n- 등급: L\\n- 검증: V1"}' "$$" "$W" | H gate-enforce.sh)
-printf '%s' "$R" | grep -q "block" && ok "gate 기본(v2): V① 만으로는 차단" || ng "gate v2 default: $R"
+printf '%s' "$R" | grep -q "block" && ok "gate 기본(최종 검증): 정밀 검증만으로는 차단" || ng "gate final default: $R"
 bash "$JU/scripts/mission.sh" clear >/dev/null
+# 옛 이름 호환: gate=v1·gate_v1.md·gate_v2.md 는 계속 받고, 옛 역할 이름 소환은 새 이름을 알려 준다
+for k in "v1 gate=v1 04_gate_v1.md" "v1n gate=v1 04_gate_detail.md" "v2  04_gate_v2.md"; do
+  read -r id a b <<<"$k"; [ -n "$b" ] || { b="$a"; a=""; }
+  bash "$JU/scripts/mission.sh" open "$W/docs/harness/webdev/old-$id" L webdev-pipeline $a >/dev/null
+  mkdir -p "$W/docs/harness/webdev/old-$id/_workspace"; printf '판정: APPROVE\n' > "$W/docs/harness/webdev/old-$id/_workspace/$b"
+  R=$(printf '{"session_id":"old-%s-%s","cwd":"%s","hook_event_name":"Stop","last_assistant_message":"- 배정: webdev\\n- 등급: L\\n- 검증: 통과"}' "$id" "$$" "$W" | H gate-enforce.sh)
+  [ -z "$R" ] && ok "옛 이름 호환: ${a:-기본} + $b 통과" || ng "옛 이름 $id: $R"
+  bash "$JU/scripts/mission.sh" clear all >/dev/null
+done
+R=$(printf '{"session_id":"old-a-%s","cwd":"%s","tool_name":"Agent","tool_input":{"subagent_type":"chief-verifier-v2","model":"fable","prompt":"x"}}' "$$" "$W" | H agent-budget.sh)
+printf '%s' "$R" | grep -q "chief-verifier-final" && [ "$(printf '%s' "$R" | J 'd["hookSpecificOutput"]["permissionDecision"]')" = deny ] && ok "옛 역할 이름 소환 → 새 이름 안내" || ng "옛 역할 이름: $R"
 [ "$(python3 "$JU/scripts/risk-tier.py" --json src/lib/auth.ts docs/a.md | J 'd["tier"]')" = T2c ] && ok "risk-tier: auth → T2c" || ng "risk-tier auth"
 [ "$(python3 "$JU/scripts/risk-tier.py" --json src/app/admin/costs/page.tsx | J 'd["tier"]')" = T1 ] && ok "risk-tier: costs 화면(page.tsx) → T1(파일 이름 규칙)" || ng "risk-tier page"
 [ "$(python3 "$JU/scripts/risk-tier.py" --json docs/x/auth.md src/app/a.css | J 'd["tier"]')" = T0 ] && ok "risk-tier: 문서·스타일만 → T0" || ng "risk-tier T0"
@@ -326,7 +337,7 @@ SP="$T/settings.json"
 JU_SETTINGS_PATH="$SP" python3 "$JU/scripts/harness-hooks-register.py" >/dev/null && JU_SETTINGS_PATH="$SP" python3 "$JU/scripts/harness-hooks-register.py" >/dev/null
 [ "$(grep -c 'agent-budget.sh' "$SP")" = 1 ] && JU_SETTINGS_PATH="$SP" python3 "$JU/scripts/harness-hooks-register.py" --check >/dev/null && ok "훅 등록: 12종 · 재실행 중복 없음" || ng "훅 등록"
 
-# V① H1·M1 재발 방지: 백그라운드 대기 턴은 통과(차단 횟수 안 씀) → 이후 최종 보고에서 차단 / 역할 형식 짧은 요약은 완료
+# 재발 방지: 백그라운드 대기 턴은 통과(차단 횟수 안 씀) → 이후 최종 보고에서 차단 / 역할 형식 짧은 요약은 완료
 export JU_REQUIRE_RETURN=1
 bash "$JU/scripts/mission.sh" clear >/dev/null; sleep 1
 bash "$JU/scripts/mission.sh" open "$D16" M cost-team direct >/dev/null
@@ -378,7 +389,7 @@ R2=$(OF "$SPC"); JU_CC_VERSION=2.1.348 CLAUDE_CODE_REMOTE=true JU_SETTINGS_PATH=
 JS="$T/하네스 경로"; mkdir -p "$JS/hooks"; SP5="$T/settings5.json"; [ ! -e "$SP5" ] || ng "인용 경로 시험: settings5.json 이 미리 채워짐(G1-19)"
 JU_HARNESS_DIR="$JS" JU_SETTINGS_PATH="$SP5" python3 "$JU/scripts/harness-hooks-register.py" >/dev/null 2>&1; JU_HARNESS_DIR="$JS" JU_SETTINGS_PATH="$SP5" python3 "$JU/scripts/harness-hooks-register.py" >/dev/null 2>&1
 [ "$(grep -c 'watch.sh' "$SP5")" = 2 ] && JU_HARNESS_DIR="$JS" JU_SETTINGS_PATH="$SP5" python3 "$JU/scripts/harness-hooks-register.py" --check >/dev/null 2>&1 && ok "훅 등록: 인용 경로도 같은 훅으로 식별(중복 없음)" || ng "인용 경로 중복: $(grep -c watch.sh "$SP5")"
-R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"z","agent_type":"chief-verifier-v1","last_assistant_message":"판정: APPROVE"}' "$S16" "$W" | H mission-trace.sh)
+R=$(printf '{"session_id":"%s","cwd":"%s","hook_event_name":"SubagentStop","agent_id":"z","agent_type":"chief-verifier-detail","last_assistant_message":"판정: APPROVE"}' "$S16" "$W" | H mission-trace.sh)
 printf '%s' "$R" | grep -q "✓" && ok "반환 분류: '판정: APPROVE' 단문은 완료" || ng "판정 단문: $R"
 # '대기' 단어만 있는 최종 보고는 검사 · 대기 턴은 ack 가 섞여도 통과 · 착수 응답은 숫자·경로가 있어도 ack
 export JU_REQUIRE_RETURN=1
