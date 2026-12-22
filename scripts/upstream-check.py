@@ -19,7 +19,7 @@ JU = os.environ.get("JU_HARNESS_DIR") or os.path.dirname(os.path.dirname(os.path
 SRC = os.path.join(JU, "docs", "upstream-sources.md")
 SHA = re.compile(r"^[0-9a-f]{7,40}$")
 VER = re.compile(r"^v?\d+(\.\d+)*$")
-WATCH_ONLY = {"참고": "참고", "보류": "참고", "금지": "금지(기록)"}
+WATCH_ONLY = {"참고": "참고"}
 
 
 def last_friday(y, m):

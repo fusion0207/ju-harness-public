@@ -3,7 +3,7 @@
 set -u
 JU="$(cd "$(dirname "$0")/.." && pwd)"; T="$(mktemp -d)"
 pass=0; fail=0; ok(){ echo "  [OK] $1"; pass=$((pass+1)); }; ng(){ echo "  [NG] $1"; fail=$((fail+1)); }
-R=$(python3 "$JU/scripts/upstream-check.py" --offline); printf '%s' "$R" | grep -q "claude-mem(금지)" && printf '%s' "$R" | grep -q "harness-100(사본)" && ok "목록 원천 파싱(상태 칸 포함)" || ng "파싱: $R"
+R=$(python3 "$JU/scripts/upstream-check.py" --offline); printf '%s' "$R" | grep -q "bats-core(참고)" && printf '%s' "$R" | grep -q "harness-100(사본)" && ! printf '%s' "$R" | grep -qE "\((보류|금지)\)" && ok "목록 원천 파싱(상태 칸 포함, 쓰지 않는 저장소 없음)" || ng "파싱: $R"
 R=$(python3 - "$JU/scripts/upstream-check.py" <<'PY'
 import importlib.util, datetime as dt, sys
 s = importlib.util.spec_from_file_location("u", sys.argv[1]); u = importlib.util.module_from_spec(s); s.loader.exec_module(u)
