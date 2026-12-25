@@ -1,7 +1,7 @@
 # ju-harness-public 조직표 (자동 생성 — `python3 scripts/harness-org.py`, 손으로 고치지 않는다)
 > **무슨 문서** agents/·skills/ 머리말(frontmatter)에서 생성한 조직표. 스킬과 역할 파일 전체 목록이다.
 > **보면 알 수 있는 것** 어떤 실장·팀·하위 스킬이 있고 역할 파일마다 model·effort·tools 가 무엇인지, 전체 합계와 model 분포.
-> **언제 보나** 소환할 subagent_type 이나 자리별 모델을 확인할 때 · **상태** 현행 · **갱신** 2026-12-22
+> **언제 보나** 소환할 subagent_type 이나 자리별 모델을 확인할 때 · **상태** 현행 · **갱신** 2026-12-25
 
 ## 스킬 (실장 + 오케스트레이터 팀)
 

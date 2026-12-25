@@ -1,7 +1,7 @@
 # ju-harness-public
 > **무슨 문서** ju-harness-public을 처음 보는 사람을 위한 소개서. 조직 구조와 일의 흐름, 루프·토큰 최적화, 훅·검증, 설치·운영 명령을 한 문서에 담았다.
 > **보면 알 수 있는 것** 하네스가 왜 이렇게 생겼는지, 요청이 실장→팀장→크루→게이트로 어떻게 흐르는지, 어떤 명령으로 설치·점검하는지.
-> **언제 보나** 하네스를 처음 소개하거나 전체 그림을 다시 잡을 때 · **상태** 현행 · **갱신** 2026-12-22
+> **언제 보나** 하네스를 처음 소개하거나 전체 그림을 다시 잡을 때 · **상태** 현행 · **갱신** 2026-12-25
 
 Claude Code 위에서 돌아가는 **에이전트 조직**이다. 요청은 **실장**(메인 세션) 한 명이 먼저 받는다. 실장은 일의 크기와 위험을 보고 등급(S·M·L·XL)을 매긴 뒤 **팀장 11명** 중 알맞은 사람에게 맡기고, 팀장은 일의 난이도에 맞춰 **크루**를 편성해 처리한다. 규칙은 문서로만 두지 않고 **집행 훅**이 강제한다. 위험한 산출물은 다른 회사 모델(Codex)의 교차검증과 품질 검증을 거친 뒤에야 보고된다.
 
@@ -364,12 +364,25 @@ S 와 단일 영역 M 은 합동 검토 없이 가등급이 곧 확정 등급이
 | `gate-enforce` | Stop | M↑ 임무가 팀장 소환 없이 끝나면 1회 차단 · L/XL 은 게이트 판정·오라클·수렴 기록 없으면 차단 · 미반환·무산출 팀원 있으면 1회 차단 |
 | `watch` | PreToolUse(*)·PostToolUse(Bash) | 팀원 시간 예산(크루 20·검증/QA 30·팀장 60분) · 같은 명령 같은 실패 3회 경고·5회 거부 |
 | `db-guard` | PreToolUse(Bash·SQL MCP) | DROP/TRUNCATE/WHERE 없는 DELETE·UPDATE/DROP COLUMN/migrate reset — 로컬은 확인, 원격·불명은 거부 |
-| `chief-intake` | UserPromptSubmit | 접수 절차·열린 임무 안내(알림 백오프 적용) |
+| `chief-intake` | UserPromptSubmit | 접수 절차·열린 임무 안내(알림 백오프 적용) · 요청 말투에 맞는 결과 조건 자동 매칭(아래) |
 | `harness-banner` | SessionStart | "하네스 베이스 활성" + 열린 임무 + 피드백 2회↑ 알림 |
 | `session-brief` | SessionStart | 새 세션에 저장소별 작업 대장 `NOW.md` 의 이어서 할 일과 상태 요약 |
 | `korean-lock` | UserPromptSubmit·SessionStart | 언어 고정·진행 표시 규칙 주입(매 턴 한 줄, 시작·압축 후 전문) |
 | `korean-guard` | Stop | 이번 턴 답변에 영어 문장이 있으면 종료를 막고 한국어로 다시 정리 |
 | 보조 | — | `loop-detection`(같은 파일 반복 수정 경고) · `pre-compact-snapshot`·`post-compact-restore`(문맥 압축 전후 보존) · `session-time-report`(세션 소요 한 줄) |
+
+**결과 조건 자동 매칭** — "요약해 줘"처럼 평소 말투로 요청해도 `chief-intake` 훅이 유형을 알아보고 원하는 결과 조건 한 줄을 붙인다. 특별한 단어를 외울 필요가 없고, 해당하는 요청에만 붙으므로 상시 문맥 비용은 없다.
+
+| 평소 말투 | 붙는 조건(요지) |
+|---|---|
+| 요약해 줘 | 결론·결정할 것·다음 행동 먼저, 근거는 뒤 |
+| 쉽게 설명해 줘 | 상대가 아는 것 하나에 비유하고, 비유가 안 맞는 지점 표시 |
+| 가르쳐 줘 | 전체 단계를 보인 뒤 한 단계씩, 확인 질문 |
+| 문제점 말해 줘 | 깨지는 전제를 치명적인 순서로, 맞는 부분도 표시(코드·화면 점검에는 안 붙음) |
+| 자연스럽게 다듬어 줘 | 사실은 그대로, 없던 내용 추가 금지 |
+| 소개 글 써 줘 | 결정을 움직일 근거 먼저, 주어진 사실만 |
+
+형식이나 분량을 직접 정하면 그쪽이 우선한다. 붙여넣은 자료·터미널 기록·코드·따옴표 속 낱말은 보지 않는다. 표는 `config/request-hints.json` 에서 고치고, 확인은 `python3 libs/ju_hints.py "이 보고서 요약해 줘"`, 끄기는 `JU_REQUEST_HINTS=0` 이다. 훅이 없는 환경(claude.ai 일반 채팅·Codex)에서는 동작하지 않는다.
 
 훅은 스스로 오류가 나면 **허용** 쪽으로 넘어가 세션을 막지 않는다. 맥·클라우드 모두 `scripts/harness-hooks-register.py` 하나로 등록한다.
 
@@ -523,6 +536,7 @@ bash ~/ju-harness-public/tests/smoke-drift.sh
 bash ~/ju-harness-public/tests/smoke-joint.sh
 bash ~/ju-harness-public/tests/smoke-docheader.sh
 bash ~/ju-harness-public/tests/smoke-persona.sh
+bash ~/ju-harness-public/tests/smoke-hints.sh
 bash ~/ju-harness-public/tests/smoke-upstream.sh
 python3 ~/ju-harness-public/scripts/harness-org.py
 bash ~/ju-harness-public/scripts/harness-dist.sh <출력 폴더>

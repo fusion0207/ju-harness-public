@@ -150,7 +150,7 @@ description: "실장 — 모든 작업 요청의 첫 접수자. 요청을 분석
 | `agent-budget.sh` | PreToolUse(Agent) | 역할 파일 없는 소환(fork·general-purpose·미등록) **거부**(L/XL 또는 임무 미기록; S/M 경고) · 폐기 역할 파일(`legacy-agent-*`) 거부 · 세션 소환 80·fable 25·Fable 동시 실장 외 2 초과 거부 · model 미명시 경고 · 트레이스 |
 | `mission-trace.sh` | SubagentStart/Stop | agent_id·agent_type·소요 → `harness-roster.py` 편성표 원천 |
 | `gate-enforce.sh` | Stop | L/XL 최종 보고 턴에 `_workspace/*gate_final*.md` 의 `판정: APPROVE` **+ `03_oracle_*.md` + `loop_state.json`** 이 없으면 종료 차단(2회, 이후 허용·기록). 출구: 게이트·오라클·수렴 기록을 갖추거나 `mission.sh close UNVERIFIED "사유"` |
-| `chief-intake.sh` | UserPromptSubmit | §2 접수 절차·열린 임무를 컨텍스트로 |
+| `chief-intake.sh` | UserPromptSubmit | §2 접수 절차·열린 임무·결과 조건(`config/request-hints.json`)을 컨텍스트로 |
 | `harness-banner.sh` | SessionStart | "하네스 베이스 활성" + 열린 임무 + 피드백 2회↑ 알림 |
 
 - 임무 파일 `~/.claude/cache/chief/<cwd 해시>/mission.json` — `mission.sh open/close/status/reset/clear`. 편성표 `harness-roster.py`(`--all`·`--global`). 기준선 `harness-baseline.sh`(월 1회).

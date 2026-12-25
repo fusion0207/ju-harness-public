@@ -1227,24 +1227,42 @@ def cmd_intake():
         return 0
     session = d.get("session_id", "")
     save_sensitive_hint(session, prompt)
+    hint = request_hint(prompt)   # 결과 조건은 접수 알림과 별개 — 백오프·20자 제한을 받지 않는다
+    ctx = intake_notice(prompt, cwd, session)
+    ctx = "\n".join(x for x in (hint, ctx) if x)
+    if ctx:
+        out({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}})
+    return 0
+
+
+def request_hint(prompt):
+    """평소 말투 → 결과 조건 한 줄(libs/ju_hints.py · config/request-hints.json). 실패하면 빈 문자열."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ju_hints
+        return ju_hints.context(prompt)
+    except Exception:
+        return ""
+
+
+def intake_notice(prompt, cwd, session):
+    """진행 중 임무 알림 또는 chief §2 접수 리마인드 — 낼 것이 없으면 빈 문자열."""
     m = mission_load(cwd)
     # 재촉 백오프: 같은 알림을 매 턴 넣지 않고 세션 안 1·2·4·8…번째 입력에만 — 턴당 주입 토큰 절감
     if m and m.get("status") == "open" and not m.get("_stale"):
         if not backoff_due("mission:" + (m.get("opened_at") or ""), session):
-            return 0
-        ctx = (f"[chief] 진행 중 임무: {m.get('team') or '-'} · 등급 {m.get('grade')} · 게이트 {m.get('gate')} · D={m.get('D')}"
+            return ""
+        return (f"[chief] 진행 중 임무: {m.get('team') or '-'} · 등급 {m.get('grade')} · 게이트 {m.get('gate')} · D={m.get('D')}"
                + (" · 경량" if m.get("lite") else "") + ". 후속 요청이면 해당 팀 부분 재실행, 새 임무면 먼저 `mission.sh close` 후 다시 open.")
     else:
         if len(prompt) < 20:
-            return 0
+            return ""
         if not backoff_due("intake", session):
-            return 0
-        ctx = ("[chief §2 접수] 하네스가 베이스다. 작업 요청이면: 직접 처리(S) 판단 → 팀 라우팅 표 → 등급 S/M/L/XL → "
+            return ""
+        return ("[chief §2 접수] 하네스가 베이스다. 작업 요청이면: 직접 처리(S) 판단 → 팀 라우팅 표 → 등급 S/M/L/XL → "
                "`bash ~/ju-harness-public/scripts/mission.sh open <실행 디렉터리> <등급> <팀>` 기록 → 브리프 → 팀 역할 파일로 소환(model 명시). "
                "M 인데 비용 관문 Q1~Q4 중 하나라도 '아니오'면 `… M <팀> lite`(팀장 생략·크루 직접, lead-staffing.md). "
                "한 줄 질문·단순 조회는 기록 없이 직접. 역할 파일 없는 fork/general-purpose 소환은 집행 훅이 막는다.")
-    out({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}})
-    return 0
 
 
 # ---------- SessionStart ----------
